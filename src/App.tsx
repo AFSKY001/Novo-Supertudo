@@ -1,8 +1,44 @@
 import { NavLink, Navigate, Route, Routes } from 'react-router-dom';
+import { AuthProvider, useAuth } from './auth/AuthContext';
 import { MAIN_MENU } from './navigation';
 import { ModulePlaceholder } from './components/ModulePlaceholder';
+import { Entrar } from './pages/Entrar';
+import { TrocarSenha } from './pages/TrocarSenha';
+import { Ajustes } from './pages/Ajustes';
+import { configuracaoAusente } from './lib/supabase';
+import './styles/auth.css';
 
 export default function App() {
+  return (
+    <AuthProvider>
+      <Portao />
+    </AuthProvider>
+  );
+}
+
+function Portao() {
+  const { carregando, sessao, perfil } = useAuth();
+
+  if (configuracaoAusente) {
+    return (
+      <main className="auth-page">
+        <p className="campo-erro">Configuração do Supabase ausente neste ambiente.</p>
+      </main>
+    );
+  }
+  if (carregando) {
+    return (
+      <main className="auth-page">
+        <p className="texto-suave">Carregando…</p>
+      </main>
+    );
+  }
+  if (!sessao || !perfil) return <Entrar />;
+  if (perfil.trocaSenhaPendente) return <TrocarSenha />;
+  return <Aplicativo />;
+}
+
+function Aplicativo() {
   return (
     <div className="app-shell">
       <nav className="main-nav" aria-label="Menu principal">
@@ -24,7 +60,7 @@ export default function App() {
           <Route path="/rotina" element={<ModulePlaceholder title="Rotina" />} />
           <Route path="/conferencia" element={<ModulePlaceholder title="Conferência" />} />
           <Route path="/gestao" element={<ModulePlaceholder title="Gestão" />} />
-          <Route path="/ajustes" element={<ModulePlaceholder title="Ajustes" />} />
+          <Route path="/ajustes" element={<Ajustes />} />
           <Route path="*" element={<ModulePlaceholder title="Página não encontrada" />} />
         </Routes>
       </main>

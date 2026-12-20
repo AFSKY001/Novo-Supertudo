@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Novo-Supertudo: aplicativo de gestão interna do supermercado (Fundação).",
+  "description": "Novo-Supertudo: aplicativo de gestão interna do supermercado.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.47.0",
     "react": "^19.0.0",
+    "react-aria-components": "^1.5.0",
     "react-dom": "^19.0.0",
     "react-router-dom": "^7.0.0"
   },
