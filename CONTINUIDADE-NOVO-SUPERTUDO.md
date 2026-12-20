@@ -1936,7 +1936,7 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 ### 49.2 Limites verificados
 
 - **Não instalado:** o ambiente bloqueia instalação de pacotes (`npm` sem acesso à rede). Por isso dependências não foram instaladas.
-- **Não compilado e não testado:** `npm run build` e `tsc` não foram executados. Erros de tipo e de build ainda podem existir.
+- **Verificação parcial:** o compilador TypeScript local (`tsc` 7.0.2) foi executado sobre os arquivos TSX. Não houve erro de sintaxe. Os erros restantes são de tipos ausentes (módulos `react`, `react-router-dom`, `vite/client`) porque as dependências não estão instaladas. **Não houve build nem teste de execução.**
 - **Valores provisórios:** as cores do tema escuro são provisórias e precisam de teste de contraste. Também precisam de validação o espaçamento de 4 dp entre ícone e rótulo (pendência 3) e a escala de tipografia em celular real.
 - **Sem ícones:** os itens de menu usam apenas texto nesta etapa. Os ícones Material Symbols serão incluídos depois da validação de fonte e dependência.
 - **Sem dados e sem lógica de negócio:** os módulos são placeholders.
