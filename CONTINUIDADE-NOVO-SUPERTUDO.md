@@ -1689,3 +1689,51 @@ A lista aprovada fecha Gestão em quatro áreas. Os tipos marcados como "Decisã
 ### 43.2 Status
 
 A auditoria de Temperaturas e Equipamentos e a de Conferências estão **parcialmente concluídas**. Os oito tipos seguem **em investigação**. Nada está marcado como concluído.
+
+## 44. Menus principais — definição do usuário (20/12/2026)
+
+**Status:** proposta do usuário registrada em 20/12/2026. **Não aprovada** até a confirmação das pendências 44.3. Não cria módulo nem altera a seção 28 até a confirmação.
+
+### 44.1 Menus principais pedidos
+
+- **Painel**
+- **Rotina**
+- **Conferência**
+- **Gestão**
+  - Lançamentos:
+    - Movimentação
+    - Recebimento de frios
+    - Etiquetas
+    - Pedido para compras
+    - Vencidos e avariados
+    - Temperaturas
+  - Rotina
+  - Avaliações
+  - Equipe
+- **Ajustes**
+
+### 44.2 Comparação com decisões anteriores
+
+| Ponto | Decisão anterior | Proposta atual | Situação |
+|---|---|---|---|
+| Desempenho | Primeiro nível (seções 7, 9 e 28.A) | Não aparece na lista | **Conflito** |
+| Conferência | Fluxo interno, sem item próprio (seção 42.5) | Item de primeiro nível | **Mudança** de decisão |
+| Etiquetas | Dentro de Lançamentos? Não estava na lista da seção 28 | Dentro de Lançamentos | Acréscimo a confirmar |
+| Perdas | Listada em Lançamentos (seção 28) | Não aparece na lista | **Conflito** |
+| Pedido para compras | Em Lançamentos | Em Lançamentos | Coincide |
+| Movimentação, Recebimento de frios, Vencidos e avariados, Temperaturas | Em Lançamentos | Em Lançamentos | Coincide |
+| Rotina | Único ponto de entrada (seção 28.A) | Aparece em primeiro nível e também dentro de Gestão | **Conflito** com a regra de entrada única |
+| Avaliações e Equipe | Dentro de Gestão | Dentro de Gestão | Coincide |
+| Ajustes | Primeiro nível | Primeiro nível | Coincide |
+
+### 44.3 Pendências que dependem do usuário
+
+1. **Desempenho:** permanece no primeiro nível (decisão anterior) ou sai do menu principal?
+2. **Barra inferior do celular:** a seção 7 aprovou cinco itens (Painel, Rotina, Desemp., Gestão, Ajustes). Com Conferência no primeiro nível, são seis itens. Qual item sai do celular, ou a Conferência fica dentro de Gestão ou Rotina?
+3. **Perdas:** deve constar em Lançamentos, como na seção 28, ou foi retirada da lista?
+4. **Rotina duplicada:** confirmar que a Rotina aparece só no primeiro nível e que Gestão tem apenas um atalho, ou que ela fica somente dentro de Gestão.
+5. **Etiquetas:** confirmar que é item de Lançamentos, não de outro menu.
+
+### 44.4 Efeito na auditoria
+
+Enquanto as pendências 44.3 não forem respondidas, a seção 28 segue válida e os destinos da seção 40 permanecem preliminares. Esta proposta não remove nenhuma funcionalidade. Conferência, Etiquetas, Perdas e Desempenho continuam preservados no inventário.
