@@ -66,9 +66,29 @@ A proporção 60–30–10 pode ser usada como guia inicial, não como regra rí
 ### Tipografia
 
 - Escolha aprovada: **opção C — compacta e funcional**.
+- Família tipográfica aprovada: **Inter**.
 - Priorizar leitura rápida, legibilidade e aproveitamento eficiente do espaço.
-- A fonte concreta e seus pesos devem ser escolhidos com base em legibilidade, suporte técnico e testes; a escolha da categoria tipográfica não define automaticamente uma família de fonte.
-- Família tipográfica e pesos: pendente de pesquisa e aprovação.
+
+#### Escala tipográfica (aprovada)
+
+| Uso | Tamanho aproximado |
+|---|---|
+| Títulos de página | 24 px |
+| Títulos de seção | 18 px |
+| Conteúdo | 14–16 px |
+| Informações auxiliares | 12 px |
+
+- Pesos: Regular 400, Medium 500 e Semibold 600.
+- Escala compacta e funcional.
+
+#### Espaçamento tipográfico (aprovado)
+
+- Abordagem adaptativa baseada nas recomendações da Apple HIG e do Material Design 3.
+- Títulos: aproximadamente 1,2× a fonte.
+- Textos comuns: aproximadamente 1,5×.
+- Listas compactas, sem prejudicar a leitura.
+- Observações longas com espaçamento confortável.
+- Prever ampliação de texto de até 200%, sem cortes ou sobreposições.
 
 ## 5. Estrutura de navegação aprovada
 
@@ -124,22 +144,16 @@ O padrão visual deve seguir a direção profissional e discreta definida para o
 - Ações fixas na parte inferior podem ser usadas excepcionalmente em formulários longos ou fluxos que justifiquem.
 - Não utilizar botões flutuantes indiscriminadamente.
 
-### Rótulos de campos — permanentes acima dos campos (aprovado em 19/12/2026)
+### Formulários — rótulos e colunas (aprovados em 19/12/2026)
 
+- Rótulos permanentes acima dos campos.
 - Nunca depender exclusivamente de placeholders.
 - Placeholders devem servir apenas como exemplos ou orientações.
 - Erros devem aparecer próximos ao campo correspondente.
 - Mensagens de erro devem explicar como corrigir.
 - Evitar validações que interrompam desnecessariamente a digitação.
-
-### Organização dos campos de formulário — ainda não aprovada
-
-Proposta apresentada, aguardando escolha do usuário antes de registrar decisão definitiva:
-
-- Uma coluna como padrão.
+- Campos em uma coluna como padrão.
 - Exceções justificadas para campos curtos e relacionados.
-- No celular, priorizar uma coluna.
-- No computador, aproveitar melhor o espaço sem comprometer a sequência de preenchimento.
 
 ### Demais pontos a validar
 
@@ -167,37 +181,43 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 ### Concluído — decisões aprovadas
 - [x] Paleta Petróleo, jade e gelo.
 - [x] Modos claro e escuro.
-- [x] Tipografia compacta e funcional.
+- [x] Tipografia compacta e funcional, com família Inter.
+- [x] Escala tipográfica: títulos de página ~24 px, títulos de seção 18 px, conteúdo 14–16 px, auxiliares 12 px; pesos 400, 500 e 600.
+- [x] Espaçamento tipográfico adaptativo (títulos ~1,2×, textos comuns ~1,5×) e prevista ampliação de texto até 200%.
 - [x] Navegação inferior no celular com Painel, Rotina, Desemp., Gestão e Ajustes.
 - [x] Menu lateral expansível e recolhível no computador.
 - [x] Padrão híbrido de organização do conteúdo (listas por padrão, cartões quando justificados).
 - [x] Conteúdo essencial primeiro.
 - [x] Ações junto ao conteúdo.
 - [x] Rótulos permanentes acima dos campos.
+- [x] Campos em uma coluna como padrão, com exceções justificadas.
 - [x] Apple como referência principal; Google como referência complementar.
 - [x] Pesquisa e evidências como requisito para todas as decisões futuras.
 
+### Etapa atual — ícones
+- Pesquisa iniciada com Apple Human Interface Guidelines, Google Material Design e Material Symbols, e Nielsen Norman Group.
+- **Recomendação pendente de aprovação (não aprovada):** opção B — ícones contornados quando inativos e preenchidos quando selecionados, sempre acompanhados de rótulos visíveis.
+
 ### Próximas decisões pendentes
-1. Organização dos campos dos formulários.
-2. Família tipográfica e pesos.
-3. Adaptação específica para tablets.
-4. Painéis inferiores, diálogos e outras formas de interação.
-5. Estados vazios, carregamento, erro e confirmação.
-6. Animações e feedback visual.
-7. Acessibilidade e validação final da experiência.
+1. Ícones da navegação (etapa atual; opção B pendente de aprovação).
+2. Adaptação específica para tablets.
+3. Painéis inferiores, diálogos e outras formas de interação.
+4. Estados vazios, carregamento, erro e confirmação.
+5. Animações e feedback visual.
+6. Acessibilidade e validação final da experiência.
 
 Ainda não há implementação de telas ou funcionalidades registrada neste documento.
 
 ### Instrução para continuidade
 
-Retomar exatamente da próxima decisão pendente: **organização dos campos dos formulários**.
+Retomar exatamente da etapa atual: **ícones da navegação**.
 
-- Pesquisar primeiro as diretrizes da Apple, depois Material Design 3 e fontes independentes.
-- Apresentar alternativas fundamentadas, explicar impactos em celular e computador e aguardar a escolha do usuário.
+- Confirmar com o usuário se aprova a opção B; enquanto não houver aprovação, mantê-la apenas como recomendação.
+- Apresentar as alternativas fundamentadas nas diretrizes da Apple, no Material Design e em fontes independentes, explicando impactos em celular e computador.
 - Não avançar várias decisões de uma só vez.
 
-### Checklist da próxima etapa
-- [ ] Pesquisar diretrizes oficiais da Apple aplicáveis a formulários e entrada de dados.
-- [ ] Comparar com Material Design 3 e padrões web responsivos.
+### Checklist da etapa atual
+- [ ] Revisar diretrizes oficiais da Apple e do Material Symbols aplicáveis a ícones de navegação.
+- [ ] Comparar alternativas de ícones contornados, preenchidos e rótulos visíveis.
 - [ ] Apresentar opções com evidências, limitações e referências.
 - [ ] Aguardar aprovação do usuário antes de fechar a decisão.
