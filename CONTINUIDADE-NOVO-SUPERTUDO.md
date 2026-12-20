@@ -1989,3 +1989,20 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - O alcance dos dados (setor, atribuídos, criados por mim) está gravado, mas ainda não é aplicado nas consultas. Isso será implementado junto com os módulos que têm dados.
 - A criação de contas pela aplicação depende de uma Edge Function, ainda não criada.
 - Os e-mails de convite e recuperação dependem de configurar um serviço de e-mail próprio.
+
+## 53. Entrada, troca de senha e cadastro de usuários (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** seguir com a tela de login e a criação de contas pelo Master.
+
+- **Banco:** migração `usuarios_criacao_e_troca_senha` aplicada. Inclui o campo `troca_senha_pendente`, a função `pode_criar_usuarios`, a função `criar_usuario_app` e a função `concluir_troca_senha`. As três últimas são executadas com a sessão de quem chama, para respeitar as permissões e gravar a auditoria com o autor certo.
+- **Edge Function `criar-usuario`:** publicada no projeto do Novo-Supertudo, com verificação de login (JWT). Ela confere a permissão no banco, cria a conta de login e, se o cadastro falhar, desfaz a conta criada. A chave de serviço fica somente no servidor.
+- **Entrada:** por usuário (com o e-mail técnico `usuario@login.novo-supertudo.app`) ou por e-mail completo, para contas com e-mail real.
+- **Primeiro acesso:** o usuário criado precisa trocar a senha temporária antes de usar o aplicativo.
+- **Ajustes:** Administradores e o Master veem a lista de usuários, criam contas e desativam ou reativam usuários. O Master não pode ser desativado.
+- **Configuração:** as variáveis `VITE_SUPABASE_URL` e `VITE_SUPABASE_PUBLISHABLE_KEY` ficam só na Cloudflare Pages, não no repositório. O arquivo `.env.example` mostra o formato.
+- **Deploy:** build com sucesso na Cloudflare Pages após a configuração das variáveis.
+
+**Pendências**
+- Desativar o cadastro público no Supabase (Authentication > Sign In / Providers > Email, opção de permitir novos cadastros). Esta configuração não pode ser feita pelas ferramentas de banco.
+- Redefinição de senha pelo administrador e recuperação por e-mail, que dependem de um serviço de e-mail próprio.
+- Aplicação do alcance dos dados, que será feita junto com os módulos que têm dados.
