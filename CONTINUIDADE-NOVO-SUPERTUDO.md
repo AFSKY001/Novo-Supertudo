@@ -118,22 +118,22 @@ Barra de navegação inferior com cinco itens, nesta ordem:
 4. Gestão
 5. Ajustes
 
-Ícones e nomes devem permanecer visíveis.
+Ícones e nomes devem permanecer visíveis. Aplica-se a telas compactas, com menos de 600 dp de largura.
 
-### Computador — opção A aprovada
+### Computador — opção A aprovada, com recolhimento em opção B
 
 Menu lateral expansível:
 
-- Ícones acompanhados de nomes.
+- Ícones acompanhados de nomes no estado expandido.
 - Pode ser recolhido e expandido.
-- Recolhido, libera espaço para o conteúdo.
-- Expandido, facilita a identificação das áreas.
+- No estado recolhido, cada item mostra o ícone com o nome abaixo, em coluna estreita, respeitando a regra de rótulos sempre visíveis (aprovada em 20/12/2026).
+- Recolhido, libera espaço para o conteúdo. Expandido, facilita a identificação das áreas.
 
-Ponto em aberto: como fica o menu recolhido, se os nomes permanecem visíveis ou só os ícones. Essa definição ainda precisa ser feita.
+### Tablet — aprovado em 20/12/2026
 
-### Tablet
-
-A navegação deve se adaptar ao espaço disponível. Ainda precisa ser estudada e validada.
+- Telas médias e grandes (a partir de 600 dp de largura): usar o mesmo menu lateral do computador.
+- Telas compactas (menos de 600 dp): manter a barra inferior de cinco itens.
+- Justificativa: a documentação oficial do Android adapta a navegação à largura da janela, com barra inferior no celular e trilho lateral em telas grandes.
 
 ## 6. Conteúdo inicial das telas
 
@@ -192,6 +192,8 @@ A navegação deve se adaptar ao espaço disponível. Ainda precisa ser estudada
   - Área de toque: 48×48 dp, com pelo menos 8 dp de espaço entre alvos.
   - Peso: 400, o valor padrão.
   - Tamanho óptico: automático.
+- Rótulo sob o ícone — **aprovado com teste** (20/12/2026): 12 px, dentro da escala de informações auxiliares. Se algum dos nomes da barra inferior (Painel, Rotina, Desemp., Gestão, Ajustes) cortar ou ficar pequeno demais no celular, usar 14 px.
+- Espaço entre ícone e rótulo: ainda não definido; definir em teste.
 - Uma única família visual, com consistência entre celular, tablet e computador.
 - Desenhos simples e reconhecíveis.
 - Evitar emojis como ícones funcionais.
@@ -223,13 +225,14 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 
 ### Último commit confirmado
 
-- `41f27d8f14891bfbd2afb519baed022c7eeeb370`, na branch `main`.
+- `b43faea70962be35f01ea7bad993538129d21f0d`, na branch `main`.
 
 ### Concluído — decisões aprovadas
 - [x] Identidade visual: paleta Petróleo, jade e gelo; modos claro e escuro.
 - [x] Tipografia: Inter, escala compacta e espaçamento adaptativo; ampliação de texto até 200%.
 - [x] Navegação mobile: barra inferior com Painel, Rotina, Desemp., Gestão e Ajustes, com ícones e nomes visíveis.
-- [x] Navegação no computador: menu lateral expansível (opção A).
+- [x] Navegação no computador: menu lateral expansível (opção A), com recolhimento mostrando ícone e nome (opção B).
+- [x] Navegação em tablet: menu lateral em telas a partir de 600 dp; barra inferior abaixo disso.
 - [x] Organização híbrida entre listas e cartões.
 - [x] Essencial primeiro.
 - [x] Ações junto ao conteúdo.
@@ -237,36 +240,28 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 - [x] Sistema de ícones: contornados quando inativos, preenchidos quando selecionados, com rótulos visíveis (opção B).
 - [x] Família de ícones: Material Symbols, estilo Outlined, com preenchimento no item selecionado.
 - [x] Tamanho e espessura dos ícones: 24 dp, área de toque de 48 dp com 8 dp entre alvos, peso 400 e tamanho óptico automático.
+- [x] Rótulo sob o ícone: 12 px, com teste e possível ajuste para 14 px.
 - [x] Arquitetura Supabase compartilhada com tabelas separadas e RLS por usuário.
 
-### Etapa atual — comportamento dos ícones no celular e no computador
-
-Pesquisar e definir como os ícones se comportam no menu lateral do computador, em especial o menu recolhido, e na adaptação para tablets. Usar as diretrizes oficiais e fontes independentes.
-
-### Pendências da etapa de ícones (ainda não aprovadas)
-- Tamanho do rótulo sob o ícone: proposta de 12 px, ainda não aprovada.
-- Espaço entre ícone e rótulo: sem base encontrada na pesquisa; definir em teste.
-
 ### Próximas decisões pendentes
-1. Definir o comportamento dos ícones no computador, incluindo o menu lateral recolhido.
-2. Estudar a navegação e a adaptação para tablets.
-3. Definir painéis inferiores, diálogos e outras formas de interação.
-4. Definir estados vazios, carregamento, erro e confirmação.
-5. Definir animações e feedback visual.
-6. Acessibilidade e validação final da experiência.
+1. Painéis inferiores, diálogos e outras formas de interação.
+2. Estados vazios, carregamento, erro e confirmação.
+3. Animações e feedback visual.
+4. Acessibilidade e validação final da experiência.
+5. Espaço entre ícone e rótulo (a definir em teste).
 
 Ainda não há implementação de telas ou funcionalidades registrada neste documento.
 
 ### Instrução para continuidade
 
-Retomar pela etapa atual: **comportamento dos ícones no computador e no menu recolhido**.
+Retomar pela próxima decisão pendente: **painéis inferiores, diálogos e outras formas de interação**.
 
 - Pesquisar primeiro as diretrizes da Apple, depois o Material Design 3 e fontes independentes.
 - Apresentar alternativas fundamentadas, explicar impactos em celular e computador e aguardar a aprovação do usuário.
 - Não avançar várias decisões de uma só vez.
 
-### Checklist da etapa atual
-- [ ] Revisar as diretrizes de navegação lateral do Material Design 3 e da Apple.
-- [ ] Comparar alternativas para o menu recolhido: com nomes, só ícones ou com expansão ao passar o cursor.
+### Checklist da próxima etapa
+- [ ] Revisar as diretrizes da Apple e do Material Design 3 para painéis inferiores e diálogos.
+- [ ] Comparar alternativas para confirmações e formas de interação em celular e computador.
 - [ ] Apresentar opções com evidências, limitações e referências.
 - [ ] Aguardar aprovação do usuário antes de fechar a decisão.
