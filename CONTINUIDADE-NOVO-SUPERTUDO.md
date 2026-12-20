@@ -618,7 +618,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Próximo passo
 
-A seção 33 consolida auditoria parcial da Conferência colaborativa, rascunhos locais, notificações/Web Push, anexos/evidências e exportação de Desempenho. Próxima etapa: fechar os fluxos de autenticação e administração de contas, revisar cadastros/equipamentos e histórico operacional restante, mapear testes automatizados e lacunas de cobertura, e consolidar a matriz funcional priorizada. A auditoria do sistema antigo permanece parcial; não declarar conclusão integral. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
+A seção 34 consolida auditoria parcial de autenticação, gestão de contas, equipamentos, histórico de configuração, segurança de cabeçalhos e cobertura dos testes. Próxima etapa: auditar cadastros e fluxos operacionais ainda não cobertos (estoque/catálogo, movimentação e recebimento, notas e avaliações), rastrear permissões por módulo e exclusão/recuperação de registros, e revisar matriz de testes e lacunas de execução real. A auditoria do sistema antigo permanece parcial; não declarar conclusão integral. As decisões dependem do usuário: nome do domínio, texto integral do Pacote 9 e validações operacionais/jurídicas. A IA deve operar obrigatoriamente a R$ 0,00, somente com modelos gratuitos e sem faturamento ou cobrança; se não houver opção gratuita, fica indisponível sem bloquear o aplicativo. A programação só começa após autorização expressa.
 
 ### Histórico de decisões
 
@@ -1170,5 +1170,82 @@ A classificação é preliminar e não autoriza retirar funções nem iniciar im
 | Diagnóstico | Consentimento, sanitização e agrupamento de erros | Painel de saúde por módulo e retorno compreensível ao usuário |
 
 **Limites da etapa:** scripts e migrations foram lidos, não executados; não houve teste real de dois aparelhos, Push, cron, navegador offline ou permissões com JWTs. Não foi consultado o estado atual do banco nem a configuração de produção. Nenhum código, banco, Supabase, Cloudflare ou repositório antigo foi alterado. A auditoria geral permanece parcial.
+
+A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
+
+
+## 34. Auditoria parcial de autenticação, contas, equipamentos, histórico e segurança (20/12/2026)
+
+**Fontes inspecionadas:** Edge Functions `login-usuario`, `login-empresa`, `criar-usuario-empresa` e `config-history`; `index.html`; migrations de histórico/agendamento e notificações; scripts de criação idempotente, persistência de equipamentos, segurança de cabeçalhos, padrões de interface, Service Worker e Web Push; `package.json`. Código antigo somente leitura; testes inspecionados, não executados.
+
+### 34.1 Login e restauração de sessão
+
+- Existem dois fluxos de login por usuário/senha: seleção de empresa + usuário + senha (`login-empresa`) e usuário + senha (`login-usuario`). Ambos validam formatos e limites de senha de 8 a 128 caracteres, consultam vínculo ativo e autenticam via Supabase Auth.
+- O login por empresa verifica situação da organização (`active` ou `trial`), vínculo ativo, perfil ativo, e restringe conta com vínculos em mais de uma organização sem autorização Master. A função de login simples consulta até um vínculo ativo; o novo projeto terá uma organização única, sem replicar a arquitetura multiempresa antiga.
+- Cliente aplica timeout às operações de autenticação, confere se o ID da sessão corresponde ao perfil retornado, valida a identidade armazenada na restauração, aguarda a leitura inicial da equipe/nuvem antes de abrir o app e limpa sessão local incompleta após falha. Logout pede confirmação e aguarda o fluxo de proteção de rascunhos da Conferência.
+- O evento `SIGNED_OUT` interrompe sincronização, limpa cache privado de avatar e estado autenticado local. A tela de login não é renderizada prematuramente durante restauração.
+- **Não localizado:** fluxo de recuperação de senha por e-mail/link ou redefinição autônoma do próprio usuário nas fontes de login/interface pesquisadas. O gerenciamento administrativo permite atualizar a senha de uma conta existente, mas isso não substitui recuperação segura pelo titular.
+- **Não comprovado:** expiração por inatividade configurável, encerramento remoto de todas as sessões, lista de dispositivos/sessões, limitação específica por IP/usuário nos endpoints de login, testes de força bruta e recuperação de conta em produção. O Supabase pode aplicar proteções próprias, mas elas não foram verificadas nesta auditoria.
+- **Direção:** preservar login individual, validação da sessão, restauração segura e logout protegido. Acrescentar recuperação de senha por fluxo com token de uso limitado, gestão de sessões/dispositivos, revogação remota, proteção de tentativas e mensagens que não revelem se determinado usuário existe. Definir tempo de sessão e reautenticação para ações sensíveis. Não armazenar senhas no app nem em logs.
+
+### 34.2 Criação, alteração e revogação de acessos
+
+- A Edge Function de gestão exige sessão autenticada e vínculo ativo de administrador na organização selecionada. A empresa informada serve para localizar o registro; não autoriza por si só a operação.
+- Usuários e permissões são validados no servidor; nomes de usuário seguem formato de 3–40 caracteres; senha de criação/alteração, quando enviada, 8–128; permissões são lista limitada a 200 itens.
+- A função impede alterar o acesso Master protegido pela plataforma, não permite que administrador revogue o próprio acesso e impede rebaixamento do próprio acesso administrativo por esse fluxo.
+- Revogação desativa o vínculo organizacional; se a pessoa não tiver outro vínculo ativo, desativa também o perfil. A operação tenta reverter a desativação do vínculo se falhar a contagem ou atualização do perfil.
+- Alteração de senha usa a API administrativa do Supabase; atualização de vínculo altera cargo, permissões, funcionário associado e status ativo.
+- Criação verifica usuário já existente. Repetição idempotente para o mesmo funcionário recupera o ID de uma conta ativa já criada; associação a outro funcionário retorna conflito. Conta desativada pode ser reativada após validar o perfil inativo. Falhas posteriores à criação tentam remover perfil e usuário de autenticação.
+- **Limites:** o teste `check-account-creation-idempotency.mjs` é uma verificação estática do contrato de recuperação; não simula duas requisições concorrentes nem falhas reais de Auth/DB. O script existe como `check:account-creation`, mas não aparece no comando `build:deploy` inspecionado. A revogação não mostra chamada explícita de encerramento de todas as sessões Auth já abertas; é necessário verificar que RLS e Edge Functions revalidam vínculo ativo a cada operação e que sessões antigas não conservam acesso por dados em cache.
+- **Direção:** preservar autorização de administrador, proteção Master, idempotência e compensação de falhas. No Novo-Supertudo, implementar cargo + permissões herdadas + ajustes individuais + alcance por módulo/registro, com RLS como autoridade. Revogar acesso deve bloquear operações imediatamente no servidor, encerrar sessões conforme suportado, limpar caches locais e explicar ao usuário quando a sessão foi revogada. Testar criação duplicada concorrente, rollback e revogação em outro dispositivo.
+
+### 34.3 Cadastro e edição de equipamentos
+
+- Cadastro antigo contém nome, número/identificação, tipo, temperatura ideal e tolerável.
+- Valida nome obrigatório, valores numéricos e regra tolerável estritamente maior que o ideal.
+- Edição mantém ID estável; criação gera novo ID. Falha de gravação restaura o snapshot anterior e mantém o formulário aberto; falha de exclusão restaura o equipamento; cancelamento da exclusão não altera dados.
+- Exclusão informa que registros antigos ficam sem vínculo com o equipamento. Isso evita apagar os lançamentos históricos, mas perde a relação direta com o cadastro removido.
+- Teste `test-equipment-persistence.mjs` cobre criação, edição, exclusão, cancelamento e rollback por harness local; não comprova sincronização real, concorrência, RLS ou consistência entre dispositivos.
+- **Direção:** preservar campos e limites de temperatura. Aprimorar para arquivar/desativar equipamento em vez de excluir fisicamente quando houver histórico; manter identificação e snapshot do nome/tipo nos lançamentos antigos. Validar duplicidade de patrimônio/número, equipamento em uso, limites por categoria e alterações de limites com histórico/auditoria.
+
+### 34.4 Histórico e agendamento de configurações
+
+- A migration cria histórico de configuração com organização, módulo, registro, tipo, revisão, conteúdo, exclusão lógica, horário de registro/efetivação, autor e origem. Tabela sem acesso direto de `anon`/usuários autenticados; leitura via Edge Function.
+- Backfill tenta importar eventos de `audit_log` e cria baseline dos registros atuais. Portanto, o histórico anterior ao início da captura pode ser incompleto; baseline não reconstitui todas as versões antigas.
+- Trigger `capture_app_config_history` está associado a INSERT/UPDATE de `app_records`; exclusões físicas não são eventos cobertos por esse trigger. Confirmar que fluxos de remoção são sempre tombstones/soft delete ou criar evento explícito antes de qualquer exclusão física.
+- A Edge Function valida token Supabase, organização e vínculo ativo. Histórico e agendamentos ficam restritos a admin/gerente; a ação `apply-due` pode ser solicitada por qualquer membro ativo, conforme comentário e validação do endpoint.
+- Histórico retorna no máximo 200 itens e agendamentos 100, sem paginação observada. Agendamento exige data futura, revisão-base atual e objeto válido; índice impede mais de um agendamento pendente por registro.
+- RPC aplica até 50 itens vencidos por lote, com transação, `FOR UPDATE SKIP LOCKED`, revalidação de revisão-base e status de conflito explícito quando o registro mudou. Isso protege contra sobrescrever configuração alterada depois do agendamento.
+- **Limites:** execução automática do cron e tratamento operacional de falhas não foram confirmados no ambiente real; já foi identificado que uma migration configura cron, mas não foi testado. CORS usa origem curinga nas Edge Functions inspecionadas; revisar allowlist de origens na arquitetura nova. Paginação, retenção e exportação do histórico ainda precisam de definição.
+- **Direção:** preservar trilha imutável para usuários comuns, baseline, autoria, revisão, agendamento, cancelamento e conflitos. Acrescentar paginação, filtros por módulo/autor/período, comparação visual entre versões, restauração como nova revisão (nunca reescrever histórico), motivo da mudança e confirmação para configurações críticas.
+
+### 34.5 Cabeçalhos, cache e segurança de interface
+
+- `_headers` define quatro proteções: `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `X-Frame-Options: DENY` e `Permissions-Policy` restringindo câmera à própria origem e desativando microfone/geolocalização.
+- O script de segurança verifica presença desses cabeçalhos, cópia no build protegido e execução no pipeline. CSP foi intencionalmente adiada até existir plano testado de nonce/hash para scripts inline e CDNs; não classificar a ausência atual como falha isolada sem considerar essa dependência.
+- Testes de Service Worker simulam fallback de ativos essenciais em offline/HTTP 5xx, preservam respostas 4xx, evitam servir app antigo em navegação quando o servidor responde 5xx e removem somente caches antigos do próprio app.
+- Teste de padrões de UI contém verificações estáticas de contraste WCAG AA em tokens, foco visível, teclado, modais, labels/ARIA, estados de validação, confirmação de exclusão, sessão, sincronização e tamanhos/estrutura de componentes. Não equivale a auditoria manual com leitor de tela, testes de toque ou dispositivos reais.
+- **Direção:** preservar cabeçalhos e cache controlado; definir CSP por nonce/hash com política explícita de CDNs antes da publicação; testar câmera necessária, embeds, scripts e integrações sob CSP. Acrescentar testes de segurança automatizados e validação manual assistiva, sem quebrar a captura de fotos.
+
+### 34.6 Cobertura dos testes e integração contínua
+
+- `package.json` contém verificações separadas para UI, build/configuração Supabase, versão, histórico de atualização, cabeçalhos, avaliação pública, desempenho, equipamentos, catálogo, recebimento de frios, Painel, navegação, notificações, sincronização, hierarquia/equipe, Rotina, Service Worker, seletores, receitas, movimentação, histórico de produtos, Notas, importação, Conferência, lembretes e Web Push.
+- O comando `build:deploy` reúne a maior parte dessas verificações antes de gerar o build protegido. `check:account-creation` existe, mas não está incluído nessa sequência.
+- Verificações são de naturezas diferentes: alguns testes executam funções isoladas em harnesses simulados; outros inspecionam contratos estáticos do HTML/migrations. Nenhum resultado de execução foi obtido nesta auditoria.
+- Não há evidência aqui de cobertura E2E abrangente com banco real, JWTs de cargos diferentes, dois aparelhos simultâneos, leitor de tela, dispositivos lentos, rede intermitente, cron real ou restauração de backup.
+- **Direção:** preservar verificações rápidas e segmentadas; criar matriz rastreável requisito → teste → resultado; executar checks em grupos e reservar E2E para fluxos críticos. Acrescentar cenários Auth concorrente/revogação, RLS por alcance, autosave/recuperação, conflitos, uploads privados, paginação e restauração. Não aumentar Actions sem necessidade; não usar CircleCI nem Snyk.
+
+### 34.7 Classificação preliminar consolidada
+
+| Área | Preservar | Corrigir / aprimorar / acrescentar |
+|---|---|---|
+| Autenticação | Login individual, restauração validada, logout protegido | Recuperação de senha, sessões, revogação remota e proteção contra tentativas |
+| Acessos | Administração autorizada, idempotência, proteção Master | RLS imediata após revogação, teste concorrente e escopo individual |
+| Equipamentos | Campos e limites, rollback | Arquivamento e vínculo histórico permanente |
+| Configurações | Histórico, baseline, agendamento e conflito | Paginação, comparação/restauração e captura de exclusões |
+| Segurança | Cabeçalhos, cache controlado, testes estáticos | CSP planejada, E2E e validação assistiva real |
+| Testes | Checks segmentados e build protegido | Incluir check de criação, matriz requisito/teste e E2E crítico |
+
+**Limites da etapa:** arquivos e scripts foram inspecionados, não executados; nenhuma chamada foi feita ao Supabase de produção; não houve teste de sessão real, força bruta, revogação multiaparelho, cron, RLS com JWTs ou leitor de tela. Nenhum código, banco, Supabase, Cloudflare ou repositório antigo foi alterado. A auditoria geral permanece parcial.
 
 A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
