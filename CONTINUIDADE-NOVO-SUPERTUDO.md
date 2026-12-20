@@ -34,11 +34,11 @@ Este documento consolida o planejamento aprovado. **O planejamento está aprovad
 
 ## 3. Arquitetura e infraestrutura
 
-Decisões aprovadas:
+Decisões aprovadas (Pacote 2):
 
 - Supabase compartilhado com o projeto do Gestor de Visitas. Não criar um terceiro projeto Supabase.
 - Dados e tabelas próprios do Novo-Supertudo, separados dos do Gestor de Visitas.
-- Esquema exclusivo recomendado: `novo_supertudo`. *(Recomendação técnica, a validar antes da implementação.)*
+- Esquema exclusivo `novo_supertudo`.
 - PostgreSQL.
 - Supabase Auth.
 - RLS em todas as tabelas, com isolamento por usuário via `auth.uid()`.
@@ -52,9 +52,10 @@ Decisões aprovadas:
 - Não modificar dados do Gestor de Visitas, nem migrar dados, sem autorização.
 - Não alterar configurações globais de autenticação sem avaliar o impacto nos dois aplicativos.
 
-Pendências de infraestrutura:
-- Domínio do Novo-Supertudo: ainda não definido. Depois da definição, configurar os Redirect URLs permitidos no Supabase.
-- Cada aplicativo terá seu próprio domínio Cloudflare.
+Detalhes técnicos de implementação do esquema `novo_supertudo` ficam sujeitos à validação antes da implementação.
+
+Pendência de infraestrutura:
+- Domínio do Novo-Supertudo: ainda não definido. Cada aplicativo terá seu próprio domínio Cloudflare. Depois da definição, configurar os Redirect URLs permitidos no Supabase.
 
 ## 4. Diretriz obrigatória para decisões de design
 
@@ -98,12 +99,15 @@ A proporção 60–30–10 é referência, não regra rígida. Variações de lu
 - Não usar preto absoluto no modo escuro; preservar contraste, hierarquia e conforto visual.
 - Evitar excesso de azul e aparência genérica de aplicativo produzido por IA.
 - Estética profissional, elegante, discreta e funcional.
-- Evitar gradientes decorativos. Gradientes só quando tiverem função.
 - Evitar sombras exageradas, elementos decorativos sem função e ícones aleatórios.
 
-### Refinamentos visuais
+### Refinamentos visuais (aprovados)
 
-Conforme o pacote consolidado de planejamento: raios concêntricos, bordas adaptativas, cores em OKLCH, profundidade no tema escuro e uso criterioso de gradientes. *(Registrados como indicados no pacote; não discutidos nesta conversa. Validar antes da implementação.)*
+- Raios concêntricos.
+- Bordas adaptativas.
+- Cores em OKLCH.
+- Profundidade no tema escuro.
+- Gradientes funcionais, usados apenas quando tiverem função, sem caráter decorativo.
 
 ### Tipografia (aprovada)
 
@@ -122,7 +126,6 @@ Conforme o pacote consolidado de planejamento: raios concêntricos, bordas adapt
 - Área de toque: 48×48 dp, com pelo menos 8 dp entre alvos.
 - Peso: 400. Tamanho óptico: automático.
 - Rótulo sob o ícone: 12 px, aprovado com teste; passar para 14 px se algum nome cortar ou ficar pequeno demais no celular.
-- Espaço entre ícone e rótulo: a definir em teste.
 - Microanimações discretas nos ícones, respeitando acessibilidade.
 - Uma única família visual, com consistência entre celular, tablet e computador. Desenhos simples e reconhecíveis. Sem emojis como ícones funcionais.
 
@@ -142,9 +145,8 @@ Menu lateral expansível e recolhível.
 
 - Telas a partir de 600 dp: menu lateral, o mesmo do computador.
 - Telas abaixo de 600 dp: barra inferior.
-- Ponto de corte: validar em teste, se necessário.
 
-### Painéis e formulários (conforme pacote consolidado)
+### Painéis, formulários e proteção de dados (aprovados)
 
 - Painéis inferiores expansíveis no celular.
 - Formulários extensos em tela inteira.
@@ -236,7 +238,7 @@ A inteligência deve funcionar de forma discreta e proativa, dentro dos módulos
 - Respeitar integralmente permissões e alcance dos dados.
 - **Nenhuma sugestão executa alterações automaticamente.** Decisão e execução ficam com usuários autorizados.
 
-### Custos e provedores
+### Custos e provedores (pendente de definição)
 
 - Usar regras programadas sempre que forem suficientes.
 - Acionar IA apenas quando agregar valor.
@@ -331,33 +333,32 @@ O aplicativo só será considerado pronto quando:
 
 ### Último commit confirmado
 
-- `c6823be00f8554ed7d228bded03e0e8fb74ed12b`, na branch `main`.
+- `d2e612f835294ae776a61303686907c53497a34e`, na branch `main`, que consolida o planejamento. Este documento de correção será commitado em seguida; o hash do commit de correção é informado na confirmação do chat.
 
-### Planejamento consolidado
+### Planejamento aprovado
 
+- Os oito pacotes de planejamento estão aprovados, incluindo os ajustes acordados.
 - Decisões de interface aprovadas nesta conversa: navegação, tablet, ícones, rótulo de 12 px, formulários, organização do conteúdo e ações.
-- Pacote consolidado de planejamento: identidade, estrutura funcional, autenticação e permissões, arquitetura, inteligência integrada, notificações, fluxos, desempenho, testes, publicação e ordem de desenvolvimento.
+- Refinamentos visuais, painéis inferiores expansíveis, formulários em tela inteira e proteção contra perda de alterações: aprovados.
+- Esquema `novo_supertudo`: aprovado no Pacote 2, com detalhes técnicos de implementação sujeitos à validação.
 
-### Pendências e pontos a validar
+### Pendências não fechadas
 
-1. Painéis inferiores, diálogos e outras formas de interação: painéis expansíveis no celular já estão no pacote consolidado; diálogos e confirmações precisam de pesquisa.
-2. Estados vazios, carregamento, erro e confirmação.
-3. Animações e feedback visual, com `prefers-reduced-motion`.
-4. Acessibilidade e validação final da experiência.
-5. Espaço entre ícone e rótulo: definir em teste.
-6. Domínio do Novo-Supertudo e Redirect URLs no Supabase.
-7. Provedor de IA, limites de custo e funcionamento sem IA.
-8. Validação do ponto de corte de tablet (600 dp), se necessário.
-9. Refinamentos visuais indicados no pacote (OKLCH, raios concêntricos, bordas adaptativas): confirmar antes da implementação.
-10. Esquema `novo_supertudo`: validar antes da implementação.
+1. Domínio do Novo-Supertudo e Redirect URLs no Supabase.
+2. Provedor de IA, limites de custo e funcionamento dos recursos sem IA.
+3. Espaço entre ícone e rótulo: definir em teste.
+4. Pesquisa sobre diálogos e confirmações.
+5. Estados vazios, carregamento, erro e confirmação.
+6. Animações e feedback visual, com `prefers-reduced-motion`.
+7. Validação final de acessibilidade.
 
 ### Próximo passo
 
-Retomar pela pendência 1: painéis inferiores, diálogos e outras formas de interação, com pesquisa antes de qualquer recomendação.
+Retomar pela pendência 4: pesquisa sobre diálogos e confirmações, com fontes antes de qualquer recomendação.
 
 ## 19. Checklist da próxima etapa
 
-- [ ] Revisar diretrizes da Apple e do Material Design 3 para painéis inferiores e diálogos.
-- [ ] Comparar alternativas para confirmações e formas de interação em celular e computador.
+- [ ] Revisar diretrizes da Apple e do Material Design 3 para diálogos e confirmações.
+- [ ] Comparar alternativas de confirmação em celular e computador.
 - [ ] Apresentar opções com evidências, limitações e referências.
 - [ ] Aguardar aprovação do usuário antes de registrar a decisão.
