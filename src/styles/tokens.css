@@ -1,0 +1,46 @@
+/*
+ * Tokens globais do Novo-Supertudo.
+ * Cores aprovadas: Petróleo #183B43, Jade #18A999, Gelo #F1F5F4.
+ * Os valores do tema escuro são provisórios e devem ser validados em teste de contraste.
+ */
+:root {
+  --cor-gelo: #f1f5f4;
+  --cor-petroleo: #183b43;
+  --cor-jade: #18a999;
+
+  --cor-fundo: var(--cor-gelo);
+  --cor-superficie: #ffffff;
+  --cor-texto: var(--cor-petroleo);
+  --cor-texto-suave: #4a6269;
+  --cor-destaque: var(--cor-jade);
+  --cor-foco: #0b6f64;
+
+  --fonte: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --tamanho-titulo-pagina: 24px;
+  --tamanho-titulo-secao: 18px;
+  --tamanho-corpo: 16px;
+  --tamanho-compacto: 14px;
+  --tamanho-auxiliar: 12px;
+
+  --espaco-1: 4px;
+  --espaco-2: 8px;
+  --espaco-3: 12px;
+  --espaco-4: 16px;
+  --espaco-6: 24px;
+
+  --alvo-toque: 48px;
+  --transicao-rapida: 150ms ease-out;
+  --transicao-normal: 200ms ease-out;
+  --barra-inferior-altura: 64px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #0f2a31;
+    --cor-superficie: #163840;
+    --cor-texto: #e6efec;
+    --cor-texto-suave: #a9bfc3;
+    --cor-destaque: #3cc7b6;
+    --cor-foco: #7fe0d2;
+  }
+}

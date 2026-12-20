@@ -115,8 +115,8 @@ Diagnóstico realizado em 20/12/2026. **Registro histórico: não declarar que e
 
 ### Escolha de tecnologia
 
-- Framework e bibliotecas: **pendente**. A escolha depende de inspeção e validação antes da programação.
-- Stack proposta em documento de transferência (não aprovada): React, TypeScript, Vite, Supabase JS, React Router, TanStack Query, React Aria Components e CSS próprio com variáveis e módulos. Só será registrada como aprovada após confirmação expressa do usuário.
+- Framework e bibliotecas: **aprovados** (ver acima). Pendente apenas a validação das versões.
+- **Stack aprovada pelo usuário em 20/12/2026:** React, TypeScript, Vite, Supabase JS, React Router, TanStack Query, React Aria Components e CSS próprio com variáveis e módulos. Versões exatas ainda não foram instaladas nem validadas (ver seção 49).
 
 ## 4. Arquitetura modular e organização única
 
@@ -1915,3 +1915,35 @@ Nenhuma funcionalidade foi removida.
 ### 48.2 Próximo bloco
 
 Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lançamentos (Movimentação, Recebimento de frios, Etiquetas, Pedido para compras, Vencidos e avariados, Perdas e Temperaturas), para fechar os itens da seção 40.
+
+## 49. Início da Fundação de código (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:**
+- Stack aprovada (seção 3).
+- Escopo da primeira etapa: **Fundação sem Supabase**: projeto base, navegação com os cinco menus principais, tokens de design e estados vazios. Sem banco, sem login real e sem permissões reais.
+- Schema `novo_supertudo`: **autorizado somente depois** que o plano de migrações e o impacto no Gestor de Visitas forem apresentados e aprovados. Nada foi executado no Supabase.
+
+### 49.1 Arquivos criados
+
+- `package.json`: dependências com versões em faixa (`^`), ainda não instaladas.
+- `tsconfig.json`, `vite.config.ts`, `index.html`.
+- `src/main.tsx`, `src/App.tsx`, `src/navigation.ts` (cinco menus da seção 45).
+- `src/components/ModulePlaceholder.tsx`: estado vazio explicativo, sem dados fictícios.
+- `src/styles/tokens.css`: cores aprovadas (Petróleo, Jade, Gelo), tipografia Inter e escala da seção 6, espaçamentos, alvos de toque de 48 px e transições de 150–200 ms.
+- `src/styles/global.css`: navegação mobile-first (barra inferior abaixo de 600 px e menu lateral a partir de 600 px), foco visível e `prefers-reduced-motion`.
+- `.gitignore`.
+
+### 49.2 Limites verificados
+
+- **Não instalado:** o ambiente bloqueia instalação de pacotes (`npm` sem acesso à rede). Por isso dependências não foram instaladas.
+- **Não compilado e não testado:** `npm run build` e `tsc` não foram executados. Erros de tipo e de build ainda podem existir.
+- **Valores provisórios:** as cores do tema escuro são provisórias e precisam de teste de contraste. Também precisam de validação o espaçamento de 4 dp entre ícone e rótulo (pendência 3) e a escala de tipografia em celular real.
+- **Sem ícones:** os itens de menu usam apenas texto nesta etapa. Os ícones Material Symbols serão incluídos depois da validação de fonte e dependência.
+- **Sem dados e sem lógica de negócio:** os módulos são placeholders.
+
+### 49.3 Próximos passos
+
+1. Instalar dependências e rodar `npm run build` em ambiente com rede, corrigindo erros de tipo e de build.
+2. Validar navegação em celular e computador, em tema claro e escuro, com teste de contraste e de movimento reduzido.
+3. Apresentar o plano de migrações do schema `novo_supertudo` e o impacto no Gestor de Visitas, para nova autorização antes de qualquer alteração no Supabase.
+4. Iniciar a auditoria pendente (Lançamentos e permissões de Ajustes) em paralelo, sem bloquear a Fundação.

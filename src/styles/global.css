@@ -1,0 +1,127 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  font-family: var(--fonte);
+  font-size: var(--tamanho-corpo);
+  color: var(--cor-texto);
+  background: var(--cor-fundo);
+  -webkit-text-size-adjust: 100%;
+}
+
+/* Foco visível em todos os controles (acessibilidade). */
+:focus-visible {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+/* Layout: celular primeiro. Abaixo de 600 px, barra inferior; a partir de 600 px, menu lateral. */
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-main {
+  flex: 1;
+  padding: var(--espaco-4);
+  padding-bottom: calc(var(--barra-inferior-altura) + var(--espaco-4) + env(safe-area-inset-bottom));
+}
+
+.main-nav {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  justify-content: space-around;
+  background: var(--cor-superficie);
+  border-top: 1px solid color-mix(in oklch, var(--cor-texto) 15%, transparent);
+  padding-bottom: env(safe-area-inset-bottom);
+  z-index: 10;
+}
+
+.nav-item {
+  flex: 1;
+  min-height: var(--alvo-toque);
+  min-width: var(--alvo-toque);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--espaco-2);
+  color: var(--cor-texto-suave);
+  text-decoration: none;
+  font-size: var(--tamanho-auxiliar);
+  transition: color var(--transicao-rapida);
+}
+
+.nav-item.is-active {
+  color: var(--cor-texto);
+  font-weight: 600;
+  box-shadow: inset 0 3px 0 var(--cor-destaque);
+}
+
+@media (min-width: 600px) {
+  .app-shell {
+    flex-direction: row;
+  }
+
+  .main-nav {
+    position: sticky;
+    top: 0;
+    bottom: auto;
+    height: 100dvh;
+    width: 200px;
+    flex-direction: column;
+    justify-content: flex-start;
+    border-top: none;
+    border-right: 1px solid color-mix(in oklch, var(--cor-texto) 15%, transparent);
+    padding: var(--espaco-4) 0;
+  }
+
+  .nav-item {
+    flex: none;
+    justify-content: flex-start;
+    padding: var(--espaco-3) var(--espaco-4);
+    font-size: var(--tamanho-compacto);
+  }
+
+  .nav-item.is-active {
+    box-shadow: inset 3px 0 0 var(--cor-destaque);
+  }
+
+  .app-main {
+    padding-bottom: var(--espaco-6);
+  }
+}
+
+.page-title {
+  font-size: var(--tamanho-titulo-pagina);
+  font-weight: 600;
+  margin: 0 0 var(--espaco-4);
+}
+
+.empty-state {
+  max-width: 60ch;
+}
+
+.empty-state-text {
+  color: var(--cor-texto-suave);
+  font-size: var(--tamanho-compacto);
+  line-height: 1.5;
+}
+
+/* Respeita preferência de movimento reduzido. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+  }
+}
