@@ -178,15 +178,20 @@ A navegação deve se adaptar ao espaço disponível. Ainda precisa ser estudada
   - No computador: campos curtos e diretamente relacionados podem ficar lado a lado; campos longos ocupam a largura inteira; descrições e observações têm espaço adequado.
   - Preservar sempre uma sequência lógica de leitura e preenchimento.
 
-### Sistema de ícones (aprovado em 19/12/2026)
+### Sistema de ícones (aprovado em 19/12/2026 e 20/12/2026)
 
-- Estilo e estados — **opção B aprovada**:
+- Estilo e estados — **opção B aprovada** (19/12/2026):
   - Ícones inativos: contornados (Outlined).
   - Ícones selecionados: preenchidos (Filled).
   - Rótulos de texto sempre visíveis.
-- Família — **Material Symbols, estilo Outlined, aprovada em 20/12/2026**, com o eixo de preenchimento usado para o item selecionado.
+- Família — **Material Symbols, estilo Outlined, aprovada** (20/12/2026), com o eixo de preenchimento usado para o item selecionado.
   - Motivos: família nativa do Android, usável também na web, e com eixos de peso e tamanho óptico para combinar com a Inter.
   - Nível de evidência: convenção e documentação oficial do Google. Não há teste de usabilidade comparando esta família com outras para a navegação do Novo-Supertudo.
+- Tamanho e espessura — **aprovados** (20/12/2026):
+  - Tamanho visual dos ícones: 24 dp.
+  - Área de toque: 48×48 dp, com pelo menos 8 dp de espaço entre alvos.
+  - Peso: 400, o valor padrão.
+  - Tamanho óptico: automático.
 - Uma única família visual, com consistência entre celular, tablet e computador.
 - Desenhos simples e reconhecíveis.
 - Evitar emojis como ícones funcionais.
@@ -218,7 +223,7 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 
 ### Último commit confirmado
 
-- `2bbefd787494c75a429d8bdf27a8d7722d49d2af`, na branch `main`.
+- `41f27d8f14891bfbd2afb519baed022c7eeeb370`, na branch `main`.
 
 ### Concluído — decisões aprovadas
 - [x] Identidade visual: paleta Petróleo, jade e gelo; modos claro e escuro.
@@ -231,33 +236,37 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 - [x] Rótulos permanentes nos formulários e uma coluna como padrão (opção C).
 - [x] Sistema de ícones: contornados quando inativos, preenchidos quando selecionados, com rótulos visíveis (opção B).
 - [x] Família de ícones: Material Symbols, estilo Outlined, com preenchimento no item selecionado.
+- [x] Tamanho e espessura dos ícones: 24 dp, área de toque de 48 dp com 8 dp entre alvos, peso 400 e tamanho óptico automático.
 - [x] Arquitetura Supabase compartilhada com tabelas separadas e RLS por usuário.
 
-### Etapa atual — tamanho e espessura dos ícones
+### Etapa atual — comportamento dos ícones no celular e no computador
 
-Pesquisar e definir o tamanho dos ícones, a espessura do traço, o tamanho óptico e o espaçamento entre ícone e rótulo, para celular e computador. Usar as diretrizes oficiais do Material Design 3 e as da Apple, quando disponíveis.
+Pesquisar e definir como os ícones se comportam no menu lateral do computador, em especial o menu recolhido, e na adaptação para tablets. Usar as diretrizes oficiais e fontes independentes.
+
+### Pendências da etapa de ícones (ainda não aprovadas)
+- Tamanho do rótulo sob o ícone: proposta de 12 px, ainda não aprovada.
+- Espaço entre ícone e rótulo: sem base encontrada na pesquisa; definir em teste.
 
 ### Próximas decisões pendentes
-1. Definir tamanho, espessura, tamanho óptico e espaçamento entre ícone e rótulo.
-2. Definir o comportamento dos ícones no celular e no computador, incluindo o menu lateral recolhido.
-3. Estudar a navegação e a adaptação para tablets.
-4. Definir painéis inferiores, diálogos e outras formas de interação.
-5. Definir estados vazios, carregamento, erro e confirmação.
-6. Definir animações e feedback visual.
-7. Acessibilidade e validação final da experiência.
+1. Definir o comportamento dos ícones no computador, incluindo o menu lateral recolhido.
+2. Estudar a navegação e a adaptação para tablets.
+3. Definir painéis inferiores, diálogos e outras formas de interação.
+4. Definir estados vazios, carregamento, erro e confirmação.
+5. Definir animações e feedback visual.
+6. Acessibilidade e validação final da experiência.
 
 Ainda não há implementação de telas ou funcionalidades registrada neste documento.
 
 ### Instrução para continuidade
 
-Retomar pela etapa atual: **tamanho e espessura dos ícones**.
+Retomar pela etapa atual: **comportamento dos ícones no computador e no menu recolhido**.
 
 - Pesquisar primeiro as diretrizes da Apple, depois o Material Design 3 e fontes independentes.
 - Apresentar alternativas fundamentadas, explicar impactos em celular e computador e aguardar a aprovação do usuário.
 - Não avançar várias decisões de uma só vez.
 
 ### Checklist da etapa atual
-- [ ] Revisar as diretrizes de tamanho e espessura de ícones do Material Design 3.
-- [ ] Revisar as diretrizes da Apple aplicáveis a tamanho de ícones na barra de navegação.
+- [ ] Revisar as diretrizes de navegação lateral do Material Design 3 e da Apple.
+- [ ] Comparar alternativas para o menu recolhido: com nomes, só ícones ou com expansão ao passar o cursor.
 - [ ] Apresentar opções com evidências, limitações e referências.
 - [ ] Aguardar aprovação do usuário antes de fechar a decisão.
