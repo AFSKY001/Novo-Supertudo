@@ -1582,3 +1582,110 @@ A lista aprovada fecha Gestão em quatro áreas. Os tipos marcados como "Decisã
 - Nenhum item foi confirmado em execução.
 - Testes executados nesta etapa: `test-stock-catalog.mjs`, `test-equipment-persistence.mjs`, `check-team-sector-list.mjs`, `check-sector-hierarchy.mjs`, `check-notes.mjs` e `test-csv-import.mjs`, todos locais.
 - A auditoria geral permanece **em andamento**.
+
+## 41. Auditoria de Temperaturas e Equipamentos (20/12/2026)
+
+**Autorização:** decisão do usuário registrada em 20/12/2026 para investigar o fluxo completo de Temperaturas e Equipamentos. **Fonte:** repositório antigo `115b97b`, leitura somente. **Não executado em navegador, banco ou Supabase.**
+
+### 41.1 Registro de temperatura (lançamento `temp`)
+
+- **Encontrado:** campos de data, hora, equipamento, período (Manhã, Tarde ou Noite), temperatura em °C, observações e responsável. O tipo aparece em Lançamentos.
+- **Regra de validação:** a versão 3.75.64 (04/12/2026) registra "Valida lançamento de temperatura e equipamento" e "Valida limites de temperatura dos equipamentos". A validação compara a leitura com a faixa do equipamento.
+- **Histórico:** a organização dos lançamentos de temperatura (3.33.0) e a exportação de recuperação de temperaturas e equipamentos (3.48.0) são de novembro de 2026.
+- **Não confirmado:** a mensagem exata de alerta quando a temperatura sai da faixa. Não encontrei texto de alerta de temperatura fora da faixa no código lido. Sem essa confirmação, não é possível afirmar que o aplicativo avisa o usuário.
+
+### 41.2 Cadastro de equipamentos
+
+- **Encontrado:** cada equipamento tem identificador, nome, número, tipo (`k`), temperatura ideal (`ideal`) e tolerância (`tol`).
+- **Testado localmente:** `test-equipment-persistence.mjs` passou. Cobre gravação bem-sucedida, edição, exclusão, cancelamento e reversão em falha de gravação ou exclusão.
+- **Relação com registros:** o registro de temperatura referencia o equipamento. Não encontrei, nesta leitura, regra que bloqueie a exclusão de um equipamento com registros vinculados. Precisa ser verificado.
+
+### 41.3 Alertas e ordens de serviço
+
+- **Encontrado:** o Painel gera alerta do tipo `refrigeration` quando há ordens de refrigeração em aberto ("ordem(ns) de refrigeração em aberto"). A seção 32.5 já registra as ordens de serviço.
+- **Não encontrado:** alerta automático de temperatura fora da faixa.
+
+### 41.4 Permissões
+
+- As permissões de temperatura seguem o padrão de Lançamentos (`l:` e `r:`). O cadastro de equipamentos segue regra administrativa (`adm`), conforme a seção 29.1.
+
+### 41.5 Classificação preliminar
+
+- **Preservar:** registro por período, validação contra a faixa do equipamento, cadastro com ideal e tolerância, reversão em falha, exportação de recuperação.
+- **Acrescentar (proposta, depende de confirmação):** alerta explicável quando a leitura sair da tolerância, com origem, equipamento, horário e responsável, conforme a regra de alertas da seção 6.1.
+- **Corrigir (a verificar):** bloqueio ou aviso ao excluir equipamento com registros vinculados.
+- **Destino proposto para Equipamentos:** apoio de Gestão > Lançamentos (Temperaturas), como cadastro. Não criar item de menu próprio.
+
+### 41.6 Lacunas
+
+- Nenhum registro de temperatura foi executado em ambiente real.
+- Não há teste automatizado da validação de faixa identificado nesta leitura.
+- O fluxo de exportação e as regras de relatório de temperatura precisam de inventário próprio.
+
+## 42. Auditoria de Conferências (20/12/2026)
+
+**Autorização:** decisão do usuário registrada em 20/12/2026. **Fonte:** repositório antigo `115b97b`, leitura somente. **Não executado em navegador, banco ou Supabase.**
+
+### 42.1 Criação e execução
+
+- **Encontrado:** conferência é uma lista de produtos com identificador estável, mesclagem por identificador e registro de quem conferiu (`conference-collaboration.js`, 940 linhas).
+- **Testado localmente:** `check-conference-collaboration.mjs` concluiu com código de saída 0 e 1 PASS ("estáveis, reservas exclusivas por item, usuários em produtos diferentes, mesclagem atômica e atribuição ao conferente"). As mensagens de erro impressas durante a execução correspondem aos cenários de falha simulados, como conflito de sincronização e interrupção, e não indicam falha do teste.
+- **Testado localmente:** `check-conference-reminder-background.mjs` e `check-conference-layout.mjs` passaram.
+
+### 42.2 Colaboração e reservas
+
+- **Encontrado:** funções de banco `claim_conference_item`, `release_conference_item_claims`, `renew_conference_item_claims` e `apply_conference_item_ops`, com versões privadas em `private.*`.
+- **Regra:** cada produto é reservado individualmente. Uma reserva ativa bloqueia outra pessoa no mesmo item. Reserva expirada precisa ser readquirida antes de salvar (seção 33.1).
+- **Não confirmado em execução:** comportamento de reservas simultâneas entre dois usuários reais.
+
+### 42.3 Conclusão, histórico e evidências
+
+- **Encontrado:** histórico de versões registra padronização de histórico e revisão da conferência (3.37.0, 18/11/2026), bloqueio por atraso (3.31.20) e origem dos itens classificados manualmente (3.75.77, 06/12/2026).
+- **Encontrado:** metadados de conferência e de reserva em migrações de 11/12/2026.
+- **Não encontrado nesta leitura:** fluxo explícito de conclusão com trava de itens pendentes. Precisa de verificação na interface.
+
+### 42.4 Permissões e lembretes
+
+- **Encontrado:** `get_conference_reminder_config` e `verify_conference_cron_secret` indicam lembretes em segundo plano, verificados por segredo de cron.
+- **Regra:** as permissões de Conferências seguem `r:conf` e a regra própria de criação (seção 29.1).
+
+### 42.5 Classificação preliminar
+
+- **Preservar:** reserva por item, identificação do colega, renovação e expiração, mesclagem por identificador, proteção de rascunhos, histórico de autoria.
+- **Aprimorar:** mensagens de estado (em edição, reservado, salvo, aguardando conexão, conflito), conforme a seção 33.1.
+- **Destino proposto:** fluxo interno, acessado a partir de Lançamentos ou Rotina, sem item próprio de menu. Confirmar com o usuário onde a conferência deve aparecer.
+
+### 42.6 Lacunas
+
+- Nenhuma conferência executada em ambiente real.
+- Conclusão, evidências e permissões finas precisam de teste em execução.
+- Testes `test-conference-*` dependem de ambiente e não foram executados.
+
+## 43. Investigação dos oito tipos de lançamento sem destino (20/12/2026)
+
+**Orientação do usuário:** preservar os oito tipos para investigação, sem aprovar retirada. Não transformar cada tipo em lançamento independente. Investigar o que cada função faz, os dados que mantém, quem usa, as permissões e as dependências.
+
+**Fonte:** repositório antigo `115b97b`, leitura somente. Achados abaixo são de código encontrado, sem execução.
+
+| Tipo | Achado no código | Pendência para decidir |
+|---|---|---|
+| Transformação (`trf`) | Campos: data, setor, produto de origem, quantidade de origem, produto resultante e quantidade resultante. Restaurada em 23/11/2026. | Confirmar regra de conversão e se ela afeta o estoque (seção 40.7). |
+| Plano 5W2H (`w5`) | Tipo com título e campos próprios. Sem migração, teste ou entrada de histórico dedicada. | Verificar campos e uso; avaliar integração com Rotina. |
+| Pedido p/ prateleira (`ped`) | Campos de data, produto e repositor. | Verificar se é operação de Movimentação. |
+| Entregas (`ent`) | Campos de data, hora, bairro, entregador e demais informações de entrega. | Verificar se é mais amplo que Recebimento de frios. Campos sugerem fluxo de entrega ao cliente, não de recebimento. |
+| Requisição p/ produção (`req`) | Campos de data, setor, produto, quantidade e unidade. | Verificar atendimento e baixa de estoque. |
+| Vendas por caixa (`cx`) | Não inventariado nesta etapa. | Verificar origem dos dados e utilidade antes de definir destino. |
+| Lote | Não inventariado nesta etapa. | Verificar se é rastreabilidade de produto ou operação. |
+| Etiquetas (`etiq`) | Não inventariado nesta etapa. | Verificar se é impressão ou identificação operacional. |
+
+**Limites:** esta etapa não confirmou o comportamento de nenhum tipo em execução. Vendas por caixa, Lote e Etiquetas exigem leitura adicional antes de qualquer classificação.
+
+### 43.1 Decisões pendentes do usuário
+
+1. Confirmar, após a auditoria de Equipamentos e Temperaturas, o destino de Equipamentos.
+2. Definir onde a conferência deve aparecer para o usuário: a partir de Lançamentos, de Rotina ou em outro local.
+3. Confirmar se o alerta automático de temperatura fora da faixa deve ser proposto como melhoria.
+
+### 43.2 Status
+
+A auditoria de Temperaturas e Equipamentos e a de Conferências estão **parcialmente concluídas**. Os oito tipos seguem **em investigação**. Nada está marcado como concluído.
