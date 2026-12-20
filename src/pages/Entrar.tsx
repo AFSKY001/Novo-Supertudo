@@ -23,7 +23,7 @@ export function Entrar() {
       <form className="auth-card" onSubmit={enviar}>
         <h1 className="page-title">Entrar</h1>
         <TextField className="campo" value={usuario} onChange={setUsuario} isDisabled={enviando}>
-          <Label className="campo-rotulo">Usuário</Label>
+          <Label className="campo-rotulo">Usuário ou e-mail</Label>
           <Input className="campo-entrada" autoComplete="username" autoCapitalize="none" spellCheck={false} />
         </TextField>
         <TextField className="campo" type="password" value={senha} onChange={setSenha} isDisabled={enviando}>
