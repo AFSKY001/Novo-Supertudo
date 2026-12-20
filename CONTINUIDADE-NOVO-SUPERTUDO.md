@@ -2,59 +2,87 @@
 
 Última atualização: 20/12/2026
 
-## 1. Objetivo deste arquivo
+## 1. Objetivo do projeto
 
-Este documento registra as decisões aprovadas para o Novo-Supertudo e orienta a continuidade do design e do desenvolvimento. Deve ser consultado e atualizado a cada etapa relevante, evitando decisões contraditórias ou perda de contexto.
+Criar uma nova versão do Super Tudo, com arquitetura moderna, interface profissional, boa experiência de uso e código sustentável.
+
+O Novo-Supertudo é um projeto independente do Super Tudo antigo e não pretende apenas reproduzir o sistema anterior. A meta é aproveitar o que for útil e construir uma experiência melhor.
+
+O sistema deve ser:
+- Rápido e fácil de usar.
+- Profissional e visualmente consistente.
+- Adaptável a celulares, tablets e computadores.
+- Seguro para vários usuários.
+- Organizado para receber novas funcionalidades.
+- Acessível, responsivo e fácil de manter.
+
+Este documento consolida o planejamento aprovado. **O planejamento está aprovado; a programação ainda não está autorizada.**
 
 ## 2. Repositório, dados e limites do projeto
 
 - Repositório: https://github.com/AFSKY001/Novo-Supertudo
 - Branch principal: `main`. Após cada etapa, fazer commit na `main` e confirmar no GitHub que o commit chegou lá, informando o hash completo.
-- O Novo-Supertudo é um projeto independente do Super Tudo antigo.
-- Não alterar os outros repositórios nem seus dados sem autorização explícita.
-- Supabase: o Novo-Supertudo usa o mesmo projeto Supabase do Gestor de Visitas, sem criar um terceiro projeto. Os IDs do projeto não são registrados neste arquivo, porque o repositório é público.
-- Cada aplicativo terá suas próprias tabelas. Não compartilhar registros operacionais entre os dois aplicativos.
-- Aplicar RLS nas tabelas, com isolamento por usuário via `auth.uid()`.
-- Não modificar dados do Gestor de Visitas nem migrar dados sem autorização.
-- Não alterar configurações globais de autenticação sem avaliar o impacto nos dois aplicativos.
-- Nunca colocar a chave `service_role` ou secret key no frontend.
-- O Super Tudo antigo tem projeto Supabase próprio e não deve sofrer alterações.
-- O domínio do Novo-Supertudo ainda não foi definido. Depois da definição, será preciso configurar os Redirect URLs permitidos no Supabase.
-- Não fazer alterações no Supabase até que a etapa correspondente seja planejada e aprovada.
+- Arquivo obrigatório de continuidade: `CONTINUIDADE-NOVO-SUPERTUDO.md`, na raiz do repositório. Deve ser lido antes de qualquer trabalho e atualizado após cada etapa relevante.
+- Não repetir decisões já tomadas; registrar apenas decisões novas.
+- Não alterar outros repositórios nem seus dados sem autorização explícita.
+- Não fazer auditoria de outros repositórios.
 - Não usar CircleCI nem Snyk. Preferir economizar execuções do GitHub Actions e não criar pipelines desnecessários.
-- Não alterar o código do aplicativo nesta etapa de planejamento: sem telas, funcionalidades ou configurações novas até autorização expressa.
-- Não afirmar que uma alteração foi publicada ou testada sem confirmação real.
+- Não modificar configurações de infraestrutura sem autorização.
+- Não afirmar que algo foi testado, publicado ou alterado sem confirmação real.
+- O Super Tudo antigo tem projeto Supabase próprio e não deve sofrer alterações.
+- O repositório é público: IDs de projetos e chaves não são registrados neste arquivo.
 
-## 3. Diretriz obrigatória para decisões de design
+## 3. Arquitetura e infraestrutura
 
-A partir de 19/12/2026, todas as decisões de design e experiência do Novo-Supertudo devem ser fundamentadas em pesquisa, evidências de usabilidade, documentação oficial e referências profissionais — não apenas na opinião do assistente.
+Decisões aprovadas:
+
+- Supabase compartilhado com o projeto do Gestor de Visitas. Não criar um terceiro projeto Supabase.
+- Dados e tabelas próprios do Novo-Supertudo, separados dos do Gestor de Visitas.
+- Esquema exclusivo recomendado: `novo_supertudo`. *(Recomendação técnica, a validar antes da implementação.)*
+- PostgreSQL.
+- Supabase Auth.
+- RLS em todas as tabelas, com isolamento por usuário via `auth.uid()`.
+- Supabase Storage privado para anexos.
+- Edge Functions para operações administrativas e sensíveis.
+- GitHub para código e histórico.
+- Cloudflare Pages para hospedagem.
+- Migrações SQL versionadas.
+- Nunca colocar `service_role` ou secret key no frontend.
+- Não compartilhar registros operacionais entre o Novo-Supertudo e o Gestor de Visitas.
+- Não modificar dados do Gestor de Visitas, nem migrar dados, sem autorização.
+- Não alterar configurações globais de autenticação sem avaliar o impacto nos dois aplicativos.
+
+Pendências de infraestrutura:
+- Domínio do Novo-Supertudo: ainda não definido. Depois da definição, configurar os Redirect URLs permitidos no Supabase.
+- Cada aplicativo terá seu próprio domínio Cloudflare.
+
+## 4. Diretriz obrigatória para decisões de design
+
+Todas as decisões de design e experiência devem ser fundamentadas em pesquisa, evidências, documentação oficial e referências profissionais, não apenas em opinião.
 
 ### Hierarquia de referências
 
-1. **Apple — referência prioritária:** Apple Human Interface Guidelines. Considerar clareza, consistência, hierarquia, simplicidade, feedback, acessibilidade, interação por toque e movimento.
+1. **Apple Human Interface Guidelines — referência prioritária.**
    - https://developer.apple.com/design/human-interface-guidelines/
-2. **Google — referência complementar:** Material Design 3. Considerar componentes, padrões de interação, acessibilidade e layouts adaptáveis.
+2. **Google Material Design 3 — referência complementar.**
    - https://m3.material.io/
 3. **Pesquisa independente:** Nielsen Norman Group, Baymard Institute, estudos acadêmicos e testes reais de usabilidade.
 
-As referências devem ser adaptadas ao contexto do supermercado e às tarefas reais dos usuários. Não copiar literalmente a interface da Apple ou do Google.
+Não copiar literalmente interfaces da Apple ou do Google. Adaptar os princípios comprovados ao contexto do supermercado e às tarefas reais dos usuários.
 
 ### Processo para cada decisão
 
 - Pesquisar antes de recomendar.
-- Apresentar as fontes e explicar o que elas realmente sustentam.
-- Comparar alternativas, vantagens, limitações e efeitos no celular e no computador.
-- Diferenciar evidência, convenção de design, hipótese e opinião.
-- Não apresentar uma preferência pessoal como fato científico.
-- Quando não houver evidência suficiente para declarar uma alternativa vencedora, explicar a incerteza e propor teste comparativo.
-- Avançar uma decisão por vez e aguardar a aprovação do usuário antes de registrar qualquer decisão definitiva.
-- Validar posteriormente com testes reais de usabilidade, acessibilidade e desempenho.
+- Apresentar as fontes e explicar o que elas sustentam.
+- Comparar alternativas e explicar vantagens, limitações e impactos em celular e computador.
+- Diferenciar evidência, convenção, hipótese e opinião.
+- Não apresentar preferência pessoal como fato científico.
+- Quando não houver evidência suficiente, informar isso e propor teste.
+- Avançar uma decisão por vez e aguardar aprovação.
 
-A meta é construir um produto profissional, consistente e fácil de usar — não apenas uma interface visualmente bonita.
+## 5. Identidade visual e experiência
 
-## 4. Identidade visual aprovada
-
-### Paleta principal — Petróleo, jade e gelo
+### Paleta — Petróleo, jade e gelo (aprovada)
 
 | Papel | Cor | Código |
 |---|---|---|
@@ -62,206 +90,274 @@ A meta é construir um produto profissional, consistente e fácil de usar — n�
 | Secundária | Petróleo | `#183B43` |
 | Destaque | Jade | `#18A999` |
 
-A proporção 60–30–10 serve como referência, não como regra rígida. Podem ser usadas variações de luminosidade e cores semânticas para estados, erros, alertas e confirmações.
+A proporção 60–30–10 é referência, não regra rígida. Variações de luminosidade e cores semânticas podem ser usadas para estados, erros, alertas e confirmações.
 
 ### Aparência
 
-- O aplicativo deve oferecer modo claro e modo escuro.
-- A identidade deve permanecer reconhecível nos dois modos.
-- O modo escuro não deve depender de preto absoluto; preservar contraste, hierarquia e conforto visual.
-- Definir tokens e estados de cor de forma consistente quando a implementação começar.
+- Temas claro e escuro.
+- Não usar preto absoluto no modo escuro; preservar contraste, hierarquia e conforto visual.
+- Evitar excesso de azul e aparência genérica de aplicativo produzido por IA.
+- Estética profissional, elegante, discreta e funcional.
+- Evitar gradientes decorativos. Gradientes só quando tiverem função.
+- Evitar sombras exageradas, elementos decorativos sem função e ícones aleatórios.
 
-### Personalidade visual
+### Refinamentos visuais
 
-O aplicativo deve transmitir profissionalismo, elegância, organização, discrição, modernidade e eficiência.
+Conforme o pacote consolidado de planejamento: raios concêntricos, bordas adaptativas, cores em OKLCH, profundidade no tema escuro e uso criterioso de gradientes. *(Registrados como indicados no pacote; não discutidos nesta conversa. Validar antes da implementação.)*
 
-Evitar: aparência genérica de aplicativos criados por IA, excesso de azul e gradientes, cartões desnecessários, sombras exageradas, elementos decorativos sem função, ícones aleatórios e interfaces visualmente carregadas.
+### Tipografia (aprovada)
 
-### Tipografia
-
-- Escolha aprovada: **opção C — compacta e funcional**.
-- Família tipográfica aprovada: **Inter**.
-- Motivos: feita para interfaces digitais, boa legibilidade em telas, variedade de pesos, boa apresentação de números e consistência entre plataformas.
-
-#### Escala tipográfica (aprovada)
-
-| Uso | Tamanho aproximado |
-|---|---|
-| Títulos de página | 24 px |
-| Títulos de seção | 18 px |
-| Conteúdo | 14–16 px |
-| Informações auxiliares | 12 px |
-
+- Família: **Inter**, compacta e funcional.
+- Escala: títulos de página 24 px; títulos de seção 18 px; conteúdo 14–16 px; informações auxiliares 12 px.
 - Pesos: Regular 400, Medium 500 e Semibold 600.
-- Evitar excesso de variações tipográficas.
-- Esses valores são pontos de partida e poderão ser ajustados conforme os testes.
+- Espaçamento adaptativo: títulos ~1,2×; textos comuns ~1,5×; listas curtas compactas; observações longas com espaçamento confortável; formulários com espaço suficiente para leitura e interação.
+- Ampliação de texto de até 200%, sem cortes, sobreposições ou perda de funcionalidades.
+- Valores são pontos de partida, ajustáveis conforme testes.
 
-#### Espaçamento tipográfico (aprovado)
+### Ícones (aprovados)
 
-- Abordagem adaptativa baseada nas recomendações da Apple HIG e do Material Design 3.
-- Títulos: aproximadamente 1,2× a fonte.
-- Textos comuns: aproximadamente 1,5×.
-- Listas curtas: espaçamento compacto, preservando legibilidade.
-- Observações longas: espaçamento confortável.
-- Formulários: espaçamento suficiente para leitura e interação.
-- Prever ampliação de texto de até 200%, sem cortes, sobreposições ou perda de funcionalidades.
+- Estilo e estados: contornados quando inativos, preenchidos quando selecionados, sempre com rótulo visível (opção B).
+- Família: **Material Symbols, estilo Outlined**, com preenchimento no item selecionado.
+- Tamanho visual: 24 dp.
+- Área de toque: 48×48 dp, com pelo menos 8 dp entre alvos.
+- Peso: 400. Tamanho óptico: automático.
+- Rótulo sob o ícone: 12 px, aprovado com teste; passar para 14 px se algum nome cortar ou ficar pequeno demais no celular.
+- Espaço entre ícone e rótulo: a definir em teste.
+- Microanimações discretas nos ícones, respeitando acessibilidade.
+- Uma única família visual, com consistência entre celular, tablet e computador. Desenhos simples e reconhecíveis. Sem emojis como ícones funcionais.
 
-## 5. Estrutura de navegação aprovada
+## 6. Navegação e layout
 
-### Celular
+### Celular (aprovado)
 
-Barra de navegação inferior com cinco itens, nesta ordem:
+Barra inferior com cinco itens, nesta ordem: **Painel, Rotina, Desemp., Gestão, Ajustes**. Ícones e nomes sempre visíveis. Aplica-se a telas compactas, abaixo de 600 dp.
 
-1. Painel
-2. Rotina
-3. Desemp. (abreviação de Desempenho)
-4. Gestão
-5. Ajustes
+### Computador (aprovado)
 
-Ícones e nomes devem permanecer visíveis. Aplica-se a telas compactas, com menos de 600 dp de largura.
+Menu lateral expansível e recolhível.
+- Expandido: ícones com nomes.
+- Recolhido: ícone com nome abaixo, em coluna estreita, para manter a regra de rótulos visíveis.
 
-### Computador — opção A aprovada, com recolhimento em opção B
+### Tablet (aprovado)
 
-Menu lateral expansível:
+- Telas a partir de 600 dp: menu lateral, o mesmo do computador.
+- Telas abaixo de 600 dp: barra inferior.
+- Ponto de corte: validar em teste, se necessário.
 
-- Ícones acompanhados de nomes no estado expandido.
-- Pode ser recolhido e expandido.
-- No estado recolhido, cada item mostra o ícone com o nome abaixo, em coluna estreita, respeitando a regra de rótulos sempre visíveis (aprovada em 20/12/2026).
-- Recolhido, libera espaço para o conteúdo. Expandido, facilita a identificação das áreas.
+### Painéis e formulários (conforme pacote consolidado)
 
-### Tablet — aprovado em 20/12/2026
+- Painéis inferiores expansíveis no celular.
+- Formulários extensos em tela inteira.
+- Proteção contra perda de alterações não salvas.
 
-- Telas médias e grandes (a partir de 600 dp de largura): usar o mesmo menu lateral do computador.
-- Telas compactas (menos de 600 dp): manter a barra inferior de cinco itens.
-- Justificativa: a documentação oficial do Android adapta a navegação à largura da janela, com barra inferior no celular e trilho lateral em telas grandes.
+### Organização do conteúdo (aprovada)
 
-## 6. Conteúdo inicial das telas
-
-- Inicialmente construir somente as telas-base e a estrutura de navegação.
-- Não criar dados fictícios, indicadores inventados, gráficos de demonstração, funcionalidades simuladas ou conteúdo de exemplo sem autorização.
-- Os menus devem permanecer sem conteúdo funcional até que o usuário defina e aprove cada etapa.
-- O usuário adicionará o conteúdo posteriormente.
-
-## 7. Decisões de interface aprovadas
-
-### Organização do conteúdo — padrão híbrido (aprovado em 19/12/2026)
-
-- Listas como padrão para tarefas, registros, históricos, informações operacionais, comparações e listagens de dados.
-- Cartões para agrupar informações relacionadas, apresentar indicadores, exibir resumos e destacar informações importantes, quando realmente ajudarem.
-- Não criar cartões apenas por estética.
-- Cada componente deve ter uma função clara.
-
-### Hierarquia das informações — essencial primeiro (aprovado em 19/12/2026)
-
-- Mostrar primeiro as informações mais importantes para a tarefa.
+- Listas como padrão para tarefas, registros, históricos, informações operacionais e comparações.
+- Cartões apenas quando agruparem informações relacionadas, apresentarem indicadores ou resumos e destacarem informações importantes.
+- Essencial primeiro: informações complementares em detalhes ou expansões, sem esconder ações ou informações essenciais.
 - Evitar excesso de conteúdo simultâneo.
-- Informações complementares em detalhes, expansões ou seções secundárias.
-- Não esconder ações importantes nem informações essenciais.
 
-### Posicionamento das ações — junto ao conteúdo (aprovado em 19/12/2026)
+### Ações (aprovadas)
 
-- Adicionar próximo ao título ou à lista correspondente.
-- Editar junto ao item correspondente.
-- Salvar e confirmar próximos ao formulário ou tarefa.
+- Junto ao conteúdo: adicionar próximo ao título ou à lista; editar junto ao item; salvar e confirmar próximos ao formulário.
 - Excluir e cancelar visualmente diferenciados das ações principais.
-- Ações secundárias podem ficar agrupadas em menus quando isso não prejudicar sua descoberta.
-- Botões fixos inferiores podem ser usados em situações justificadas, especialmente em formulários longos.
+- Ações secundárias em menus, quando não prejudicarem a descoberta.
+- Botões fixos inferiores apenas em casos justificados, como formulários longos.
 - Evitar botões flutuantes indiscriminadamente.
 
-### Formulários (aprovados em 19/12/2026)
+### Formulários (aprovados)
 
-- Rótulos permanentes acima dos campos. Placeholders não substituem rótulos e servem apenas como exemplos ou orientações.
-- Erros próximos ao campo correspondente, com mensagens que expliquem como corrigir.
-- Evitar validações que interrompam desnecessariamente a digitação.
-- Organização dos campos: **opção C aprovada** — uma coluna como padrão, com exceções justificadas.
-  - No celular: preferir uma coluna.
-  - No computador: campos curtos e diretamente relacionados podem ficar lado a lado; campos longos ocupam a largura inteira; descrições e observações têm espaço adequado.
-  - Preservar sempre uma sequência lógica de leitura e preenchimento.
+- Rótulos permanentes acima dos campos. Placeholders não substituem rótulos.
+- Uma coluna como padrão. No computador, campos curtos e relacionados podem ficar lado a lado.
+- Campos longos ocupam a largura inteira. Preservar sequência lógica de preenchimento.
+- Erros próximos ao campo, com mensagens que expliquem como corrigir. Evitar validações que interrompam a digitação sem necessidade.
 
-### Sistema de ícones (aprovado em 19/12/2026 e 20/12/2026)
+## 7. Estrutura funcional
 
-- Estilo e estados — **opção B aprovada** (19/12/2026):
-  - Ícones inativos: contornados (Outlined).
-  - Ícones selecionados: preenchidos (Filled).
-  - Rótulos de texto sempre visíveis.
-- Família — **Material Symbols, estilo Outlined, aprovada** (20/12/2026), com o eixo de preenchimento usado para o item selecionado.
-  - Motivos: família nativa do Android, usável também na web, e com eixos de peso e tamanho óptico para combinar com a Inter.
-  - Nível de evidência: convenção e documentação oficial do Google. Não há teste de usabilidade comparando esta família com outras para a navegação do Novo-Supertudo.
-- Tamanho e espessura — **aprovados** (20/12/2026):
-  - Tamanho visual dos ícones: 24 dp.
-  - Área de toque: 48×48 dp, com pelo menos 8 dp de espaço entre alvos.
-  - Peso: 400, o valor padrão.
-  - Tamanho óptico: automático.
-- Rótulo sob o ícone — **aprovado com teste** (20/12/2026): 12 px, dentro da escala de informações auxiliares. Se algum dos nomes da barra inferior (Painel, Rotina, Desemp., Gestão, Ajustes) cortar ou ficar pequeno demais no celular, usar 14 px.
-- Espaço entre ícone e rótulo: ainda não definido; definir em teste.
-- Uma única família visual, com consistência entre celular, tablet e computador.
-- Desenhos simples e reconhecíveis.
-- Evitar emojis como ícones funcionais.
+O aplicativo terá cinco módulos principais.
 
-### Demais pontos a validar
+**Painel:** resumo geral, indicadores, alertas, pendências, atalhos e informações conforme as permissões do usuário.
 
-- Painéis inferiores, diálogos e feedback de ações.
-- Estados vazios, carregamento, erro e confirmação.
-- Acessibilidade, contraste, áreas de toque e navegação por teclado.
-- Movimento e animações, respeitando preferência por movimento reduzido.
-- Comportamento consistente em modo claro e escuro.
+**Rotina:** tarefas e atividades, responsáveis, prazos, acompanhamento, conclusões e histórico.
 
-Não considerar uma solução aprovada apenas por parecer bonita. A recomendação anterior de estilo minimalista funcional deve ser tratada como hipótese a validar, não como decisão fechada.
+**Desemp.:** indicadores, resultados, produtividade, comparações, relatórios e análises por período, setor e outros filtros autorizados.
 
-## 8. Preferências de trabalho e segurança
+**Gestão:** cadastros, setores, equipes, registros, processos administrativos e organização dos dados.
 
-- O usuário utiliza principalmente celular **Android**. Instruções e entregas devem ser claras e práticas para esse uso.
-- Trabalhar de forma incremental, sem quebrar o que já estiver funcionando.
-- Priorizar experiência mobile, mantendo excelente experiência no computador.
-- O usuário pode não conseguir testar em ambientes de prévia; explicar claramente o que foi alterado e como validar.
-- Atenção especial à acessibilidade, contraste, áreas de toque e desempenho.
-- Não inventar resultados de testes nem afirmar que algo foi publicado sem confirmação real.
-- Registrar em cada atualização: concluído, próxima etapa, decisões pendentes e checklist de validação.
-- Não avançar várias decisões de uma vez. Apresentar uma decisão por vez e aguardar aprovação.
-- Não iniciar funcionalidades, dados de exemplo ou mudanças de infraestrutura sem autorização.
-- Não começar a implementação antes de concluir o planejamento autorizado.
+**Ajustes:** usuários, cargos, permissões, organização, configurações e preferências.
 
-## 9. Estado atual e próximo passo
+Recursos compartilhados: pesquisa, filtros, histórico, comentários e menções, anexos, notificações, auditoria e exportação em PDF e Excel.
+
+## 8. Autenticação, usuários e permissões
+
+- Supabase Auth. Cada usuário tem login próprio, com e-mail e senha.
+- O administrador pode:
+  - gerenciar usuários;
+  - criar e personalizar cargos;
+  - definir permissões por módulo;
+  - configurar exceções individuais;
+  - controlar o alcance dos dados de cada usuário;
+  - vincular usuários a um ou mais setores.
+- Permissões CRUD independentes: Create (cadastrar), Read (visualizar), Update (editar), Delete (excluir).
+- Permissões administrativas específicas para gerenciar usuários, cargos, permissões e configurações.
+- Alcance dos dados configurável por usuário e por módulo, por exemplo: organização inteira; setores selecionados; registros atribuídos ao usuário; registros criados pelo usuário; registros ou grupos específicos.
+- Permissões herdadas do cargo podem receber exceções individuais, respeitando a autoridade administrativa.
+
+**Regra fundamental:** esconder botões não é segurança. As restrições devem ser impostas também pelo banco, por meio de RLS.
+
+Sem autorização, exibir: "Você não tem acesso a esta funcionalidade."
+
+Alterações administrativas devem ser registradas, e o sistema deve impedir a exclusão ou desativação acidental do último administrador.
+
+## 9. Inteligência integrada
+
+**Fora do escopo inicial:** assistente conversacional. Não criar chatbot, tela de conversa com IA, botão de assistente, campo para perguntas à IA nem interface de chat.
+
+A inteligência deve funcionar de forma discreta e proativa, dentro dos módulos.
+
+### Modelo híbrido
+
+- Regras programadas para cálculos, validações e situações previsíveis.
+- IA para interpretação, identificação de padrões, análise de mudanças e recomendações, quando agregar valor.
+
+### Uso por módulo
+
+- **Painel:** destacar situações importantes, identificar pendências e resumir mudanças relevantes.
+- **Rotina:** identificar atrasos, detectar tarefas recorrentes, encontrar gargalos e padrões de execução.
+- **Desemp.:** detectar tendências, comparar resultados, explicar variações e identificar anomalias.
+- **Gestão:** identificar inconsistências, detectar oportunidades de melhoria e analisar informações autorizadas.
+
+### Regras da inteligência
+
+- Análises proativas, sem depender de perguntas.
+- Alertas e recomendações com explicação da origem.
+- Informar períodos e dados utilizados.
+- Diferenciar fatos de estimativas e apresentar grau de confiança quando houver estimativas.
+- Respeitar integralmente permissões e alcance dos dados.
+- **Nenhuma sugestão executa alterações automaticamente.** Decisão e execução ficam com usuários autorizados.
+
+### Custos e provedores
+
+- Usar regras programadas sempre que forem suficientes.
+- Acionar IA apenas quando agregar valor.
+- Processar operações sensíveis no servidor.
+- Registrar consumo, estabelecer limites e permitir controle administrativo.
+- Arquitetura independente do provedor de IA, para substituí-lo sem reconstruir o aplicativo.
+- Não presumir gratuidade de API de IA. Prever controle de custos e funcionamento dos recursos baseados em regras, sem depender de IA.
+
+## 10. Notificações e comunicação
+
+Prever notificações no aplicativo, e-mail e push, para lembretes, atribuições, atrasos, conclusões, resumos, comentários, menções e anexos ou fotografias.
+
+Permitir configurações individuais e administrativas.
+
+## 11. Fluxos, dados e rastreabilidade
+
+Fluxos previstos: cadastro rápido; edição protegida; atribuição de responsáveis; acompanhamento; conclusão; cancelamento; reabertura autorizada; exclusão conforme permissões.
+
+O banco deve contemplar: organizações, setores, usuários e vínculos, cargos, permissões, exceções individuais, alcance dos dados, tarefas e atividades, indicadores, registros de desempenho, comentários, anexos, notificações, preferências e auditoria. Relacionamentos devem preservar autoria, organização, setor, responsáveis e histórico.
+
+Operações importantes devem registrar: usuário responsável, data e hora, operação realizada e valores anteriores e posteriores, quando aplicável.
+
+O histórico de auditoria deve ser protegido contra alterações por usuários comuns.
+
+## 12. Funcionamento, desempenho e proteção
+
+- Aplicativo prioritariamente online.
+- Rascunhos protegidos, sincronização pendente explícita e recuperação de alterações.
+- Estados claros de carregamento e conexão.
+- Confirmação real de salvamento: nunca apresentar uma gravação como concluída quando o servidor não confirmou.
+- Paginação, consultas otimizadas, índices e carregamento progressivo.
+- Monitoramento de erros, backup, exportação administrativa e testes de restauração.
+- Não prometer funcionamento offline completo sem implementação e testes.
+
+## 13. Testes e qualidade
+
+Quatro níveis de teste:
+
+1. Testes unitários.
+2. Testes de integração.
+3. Testes de segurança e permissões.
+4. Testes reais em celulares, tablets e computadores.
+
+A validação deve cobrir autenticação, RLS, CRUD, alcance de dados, anexos, notificações, relatórios, inteligência e recuperação de alterações.
+
+## 14. Ambientes e publicação
+
+- Desenvolvimento, ambiente de testes e produção, separados.
+- GitHub para código e Cloudflare Pages para hospedagem.
+- Supabase com migrações versionadas.
+- Testes antes de cada publicação.
+- Possibilidade de reversão.
+
+## 15. Ordem oficial de desenvolvimento
+
+*Válida somente quando a programação for autorizada.*
+
+1. Fundação: projeto, autenticação, organização, usuários, cargos, permissões, banco e segurança.
+2. Estrutura principal: navegação, identidade visual, componentes compartilhados, Painel e configurações gerais.
+3. Módulos operacionais: Rotina, Gestão e Desemp.
+4. Recursos compartilhados: notificações, comentários, anexos, pesquisas, filtros e exportações.
+5. Inteligência integrada: detecção automática, análises, alertas explicativos e recomendações.
+6. Validação e publicação: testes completos, segurança, desempenho, restauração e liberação.
+
+Construção incremental obrigatória: concluir e testar cada etapa antes de avançar.
+
+## 16. Critérios de conclusão
+
+O aplicativo só será considerado pronto quando:
+- Cadastro, login e recuperação funcionarem.
+- Administração de usuários e permissões estiver funcionando.
+- RLS estiver validado.
+- Os cinco módulos estiverem operacionais.
+- Histórico e auditoria estiverem funcionando.
+- Anexos e notificações estiverem integrados.
+- Indicadores e relatórios usarem dados reais.
+- Não houver perda silenciosa de alterações.
+- Testes em celulares e computadores forem aprovados.
+- Backup e restauração tiverem sido testados.
+
+## 17. Preferências de trabalho
+
+- O usuário usa principalmente celular **Android**. Instruções e entregas devem ser claras e práticas.
+- Trabalhar de forma incremental, sem quebrar o que já funciona.
+- Priorizar a experiência mobile, mantendo excelente experiência no computador.
+- O usuário pode não conseguir testar em ambientes de prévia; explicar o que foi alterado e como validar.
+- Atenção especial a acessibilidade (contraste, foco visível, alvos de toque e `prefers-reduced-motion`), áreas de toque e desempenho.
+- Apresentar uma decisão por vez e aguardar aprovação.
+- Não iniciar implementação, telas, componentes, tabelas ou funcionalidades sem autorização.
+
+## 18. Estado atual
 
 ### Último commit confirmado
 
-- `b43faea70962be35f01ea7bad993538129d21f0d`, na branch `main`.
+- `c6823be00f8554ed7d228bded03e0e8fb74ed12b`, na branch `main`.
 
-### Concluído — decisões aprovadas
-- [x] Identidade visual: paleta Petróleo, jade e gelo; modos claro e escuro.
-- [x] Tipografia: Inter, escala compacta e espaçamento adaptativo; ampliação de texto até 200%.
-- [x] Navegação mobile: barra inferior com Painel, Rotina, Desemp., Gestão e Ajustes, com ícones e nomes visíveis.
-- [x] Navegação no computador: menu lateral expansível (opção A), com recolhimento mostrando ícone e nome (opção B).
-- [x] Navegação em tablet: menu lateral em telas a partir de 600 dp; barra inferior abaixo disso.
-- [x] Organização híbrida entre listas e cartões.
-- [x] Essencial primeiro.
-- [x] Ações junto ao conteúdo.
-- [x] Rótulos permanentes nos formulários e uma coluna como padrão (opção C).
-- [x] Sistema de ícones: contornados quando inativos, preenchidos quando selecionados, com rótulos visíveis (opção B).
-- [x] Família de ícones: Material Symbols, estilo Outlined, com preenchimento no item selecionado.
-- [x] Tamanho e espessura dos ícones: 24 dp, área de toque de 48 dp com 8 dp entre alvos, peso 400 e tamanho óptico automático.
-- [x] Rótulo sob o ícone: 12 px, com teste e possível ajuste para 14 px.
-- [x] Arquitetura Supabase compartilhada com tabelas separadas e RLS por usuário.
+### Planejamento consolidado
 
-### Próximas decisões pendentes
-1. Painéis inferiores, diálogos e outras formas de interação.
+- Decisões de interface aprovadas nesta conversa: navegação, tablet, ícones, rótulo de 12 px, formulários, organização do conteúdo e ações.
+- Pacote consolidado de planejamento: identidade, estrutura funcional, autenticação e permissões, arquitetura, inteligência integrada, notificações, fluxos, desempenho, testes, publicação e ordem de desenvolvimento.
+
+### Pendências e pontos a validar
+
+1. Painéis inferiores, diálogos e outras formas de interação: painéis expansíveis no celular já estão no pacote consolidado; diálogos e confirmações precisam de pesquisa.
 2. Estados vazios, carregamento, erro e confirmação.
-3. Animações e feedback visual.
+3. Animações e feedback visual, com `prefers-reduced-motion`.
 4. Acessibilidade e validação final da experiência.
-5. Espaço entre ícone e rótulo (a definir em teste).
+5. Espaço entre ícone e rótulo: definir em teste.
+6. Domínio do Novo-Supertudo e Redirect URLs no Supabase.
+7. Provedor de IA, limites de custo e funcionamento sem IA.
+8. Validação do ponto de corte de tablet (600 dp), se necessário.
+9. Refinamentos visuais indicados no pacote (OKLCH, raios concêntricos, bordas adaptativas): confirmar antes da implementação.
+10. Esquema `novo_supertudo`: validar antes da implementação.
 
-Ainda não há implementação de telas ou funcionalidades registrada neste documento.
+### Próximo passo
 
-### Instrução para continuidade
+Retomar pela pendência 1: painéis inferiores, diálogos e outras formas de interação, com pesquisa antes de qualquer recomendação.
 
-Retomar pela próxima decisão pendente: **painéis inferiores, diálogos e outras formas de interação**.
+## 19. Checklist da próxima etapa
 
-- Pesquisar primeiro as diretrizes da Apple, depois o Material Design 3 e fontes independentes.
-- Apresentar alternativas fundamentadas, explicar impactos em celular e computador e aguardar a aprovação do usuário.
-- Não avançar várias decisões de uma só vez.
-
-### Checklist da próxima etapa
-- [ ] Revisar as diretrizes da Apple e do Material Design 3 para painéis inferiores e diálogos.
+- [ ] Revisar diretrizes da Apple e do Material Design 3 para painéis inferiores e diálogos.
 - [ ] Comparar alternativas para confirmações e formas de interação em celular e computador.
 - [ ] Apresentar opções com evidências, limitações e referências.
-- [ ] Aguardar aprovação do usuário antes de fechar a decisão.
+- [ ] Aguardar aprovação do usuário antes de registrar a decisão.
