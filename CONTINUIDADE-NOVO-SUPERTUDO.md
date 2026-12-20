@@ -1972,3 +1972,20 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Backup:** exportado em 20/12/2026 com 29.620 linhas em 31 tabelas, mais a estrutura (funções, políticas, triggers e índices). Foi entregue ao usuário fora do repositório, porque contém dados pessoais e segredos. Não foi versionado aqui.
 - **Exclusão:** o usuário confirmou ter baixado o backup e apagou o projeto. Verificado em 20/12/2026: o único projeto Supabase restante é `gestor-de-visitas`.
 - **Projeto do Novo-Supertudo criado em 20/12/2026:** projeto Supabase próprio, região sa-east-1, status ativo e saudável. O schema `novo_supertudo` ainda não foi criado. Antes de qualquer migração, é preciso apresentar o plano para aprovação.
+
+## 52. Fundação do banco do Novo-Supertudo (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** aprovação do plano do schema `novo_supertudo` no projeto Supabase próprio do Novo-Supertudo, com as decisões: schema exposto na API, login por usuário com e-mail técnico, criação de contas pelo aplicativo e Master com permissão total.
+
+- **Migração aplicada:** `supabase/migrations/20261220190000_fundacao_novo_supertudo.sql`, no projeto próprio do Novo-Supertudo. O projeto do Gestor de Visitas não foi alterado.
+- **Tabelas:** `organizacao` (uma única linha), `setores`, `cargos`, `permissoes_cargo`, `usuarios`, `usuario_setor`, `excecoes_permissao_usuario` e `auditoria`.
+- **Segurança:** RLS ativo nas 8 tabelas. Funções `tem_permissao`, `eh_master` e `eh_administrador` decidem o acesso no banco. A auditoria só é lida por administradores e não aceita gravação direta. Usuários não são excluídos fisicamente. A aplicação não pode desativar nem rebaixar o Master, e sempre deve existir ao menos um administrador ativo.
+- **Dados iniciais:** organização com o nome do Super Tudo antigo, a ser conferido pelo usuário; CNPJ e endereço vazios; quatro cargos (funcionário, encarregado, gerente e administrador). Só o cargo Administrador recebeu permissões, em todos os módulos. Os cargos de funcionário, encarregado e gerente ficam sem permissões até serem configurados nos Ajustes.
+- **Master:** a conta do usuário recebeu o cargo de Administrador e o status de Master. Esse vínculo fica fora do repositório, porque contém dados pessoais.
+- **Exposição na API:** o schema `novo_supertudo` foi adicionado à configuração de schemas expostos.
+- **Verificação:** RLS conferido nas 8 tabelas. Acesso do Master à auditoria confirmado (11 registros). Acesso anônimo ao schema negado.
+
+**Limites conhecidos**
+- O alcance dos dados (setor, atribuídos, criados por mim) está gravado, mas ainda não é aplicado nas consultas. Isso será implementado junto com os módulos que têm dados.
+- A criação de contas pela aplicação depende de uma Edge Function, ainda não criada.
+- Os e-mails de convite e recuperação dependem de configurar um serviço de e-mail próprio.
