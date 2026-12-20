@@ -1473,3 +1473,112 @@ Nenhum outro teste foi executado. Os comandos não acessaram Supabase, Cloudflar
 - Dois itens de Gestão e dois de `RSEC` têm rótulo ofuscado e não foram resolvidos.
 - Não foi verificada a visibilidade de cada item para cada papel em execução.
 - A classificação acima é preliminar.
+
+### 28.A Decisões de navegação confirmadas em 20/12/2026 (atualização da seção 28)
+
+Esta subseção atualiza a seção 28 sem alterar o texto original acima.
+
+- **Avaliações** permanece dentro de Gestão, conforme a seção 28. **Desempenho** permanece no primeiro nível, com indicadores e progresso operacional, sem duplicar a consulta das avaliações. Decisão já tomada; não reaberta.
+- **Rotina** tem um único ponto de entrada na navegação principal. Não há entrada duplicada em Gestão. Checklist é ferramenta de administração de modelos da Rotina, não item de menu.
+- **Itens sem destino** (Conferências, Equipamentos, Setores, Estoque, Plano 5W2H e Transformação de produtos) **não serão tratados como módulos novos automaticamente**. Cada funcionalidade será classificada como:
+  1. Incorporar a um módulo existente;
+  2. Incorporar aos recursos administrativos ou ferramentas compartilhadas;
+  3. Preservar como recurso interno, sem item próprio no menu;
+  4. Propor retirada, somente com justificativa e aprovação do usuário.
+- Nenhum item novo de Gestão será acrescentado sem aprovação. Estrutura vigente de Gestão: Lançamentos, Rotina, Avaliações e Equipe.
+- Não descartar funcionalidades úteis apenas por não terem item próprio no menu.
+
+### 28.B Status
+
+A auditoria de itens sem destino continua **em andamento**. Não considerar concluída enquanto houver itens pendentes da seção 40.
+
+## 40. Inventário dos itens sem destino (20/12/2026)
+
+**Fonte:** repositório antigo `115b97b`, leitura somente. Níveis usados: **encontrado no código**, **testado localmente** (somente scripts de funções puras ou de contrato), **confirmado em execução** (nenhum item confirmado nesta etapa). Nenhuma classificação abaixo autoriza criar módulo, remover função ou alterar a estrutura de Gestão.
+
+### 40.1 Achado estrutural: tipos de lançamento fora da lista aprovada
+
+O cadastro de lançamentos do antigo (`FS`) contém tipos que **não constam** na lista aprovada de Gestão > Lançamentos (seção 28):
+
+| Tipo no antigo | Lista aprovada (seção 28)? | Situação |
+|---|---|---|
+| Temperaturas | Sim | — |
+| Perdas (incluindo vencidos e avariados sem troca) | Sim (Perdas, Vencidos, Avariados) | — |
+| Recebimento de frios | Sim | — |
+| Pedidos para compras | Sim | — |
+| Movimentação | Sim | — |
+| **Transformação** (`trf`) | Não | Decisão necessária |
+| **Plano 5W2H** (`w5`) | Não | Decisão necessária |
+| **Checklist** (`ck`) | Não (ferramenta da Rotina, seção 28.A) | Tratar como ferramenta da Rotina |
+| **Pedido p/ prateleira** (`ped`) | Não | Decisão necessária |
+| **Entregas** (`ent`) | Não | Decisão necessária |
+| **Requisição p/ produção** (`req`) | Não | Decisão necessária |
+| **Vendas por caixa** (`cx`) | Não | Decisão necessária |
+| **Lote** | Não | Decisão necessária |
+| Etiquetas (`etiq`) | Não | Decisão necessária |
+
+A lista aprovada fecha Gestão em quatro áreas. Os tipos marcados como "Decisão necessária" precisam ser incorporados a um tipo existente (por exemplo, como subtipo de Lançamentos ou de Movimentação), tratados como ferramenta administrativa, ou propostos para retirada. Nenhum pode ser incluído sem aprovação expressa.
+
+### 40.2 Conferências
+
+- **Encontrado:** fluxo colaborativo com reserva por produto, rascunhos locais e metadados de conferência (seção 33). Histórico de versões com 7 entradas, a mais recente em 12/12/2026 ("Reorganiza os acessos de Conferência e Desempenho").
+- **Testado localmente:** `check-conference-collaboration.mjs`, `check-conference-layout.mjs` e `check-conference-reminder-background.mjs` existem, mas **não foram executados nesta etapa**. Os scripts `test-conference-*` dependem de ambiente e não foram executados.
+- **Confirmado em execução:** nenhum.
+- **Utilidade:** alta, já documentada. Não há evidência de que seja um módulo independente no sentido do menu; funciona como fluxo de trabalho.
+- **Classificação preliminar:** **Preservar como recurso interno** (fluxo de conferência acessado a partir de Lançamentos ou Rotina, conforme a auditoria). Decisão final depende da auditoria funcional da seção 33.
+
+### 40.3 Equipamentos
+
+- **Encontrado:** cadastro e controle de equipamentos com limites de temperatura (histórico 3.75.64, de 04/12/2026) e persistência com rollback (seção 34.3).
+- **Testado localmente:** `test-equipment-persistence.mjs` passou. Cobre rollback em falha de gravação ou exclusão, criação, edição e exclusão bem-sucedidas, e cancelamento.
+- **Confirmado em execução:** nenhum.
+- **Relação com outros itens:** vinculado aos lançamentos de temperatura (seção 29.2).
+- **Classificação preliminar:** **Incorporar a Gestão > Lançamentos (Temperaturas)** como cadastro de apoio, ou a Ajustes como cadastro administrativo. Decisão depende da estrutura de Temperaturas, ainda não inventariada.
+
+### 40.4 Setores
+
+- **Encontrado:** hierarquia de setores com responsabilidades, subsetores e migração de catálogo legado (seção 36.3). Histórico de versões: 4 entradas, incluindo a correção de responsabilidades por setor (3.75.95, 08/12/2026).
+- **Testado localmente:** `check-team-sector-list.mjs` e `check-sector-hierarchy.mjs` passaram. `test-sector-hierarchy-persistence.mjs` existe, **não executado**.
+- **Confirmado em execução:** nenhum.
+- **Classificação preliminar:** **Incorporar aos recursos administrativos e à estrutura de Equipe**, conforme a orientação recebida. Não criar módulo de Setores.
+
+### 40.5 Estoque
+
+- **Encontrado:** catálogo de produtos agrupado por código normalizado, com histórico vindo de Desperdício, Perdas e outros lançamentos (seção 36.1). Histórico de versões: 3 entradas. Uma correção evita chaves duplicadas (3.75.90, 07/12/2026).
+- **Testado localmente:** `test-stock-catalog.mjs` passou (9 cenários).
+- **Confirmado em execução:** nenhum.
+- **Observação:** não há migração específica de estoque no repositório. A persistência, nesta leitura, depende do estado sincronizado (`S.log`), e não de tabela dedicada. Isso precisa ser confirmado antes de qualquer decisão.
+- **Classificação preliminar:** **Auditar antes de decidir.** Possível destino: recurso de Lançamentos ou de Desempenho. Não criar módulo de estoque sem finalidade e integração definidas.
+
+### 40.6 Plano 5W2H
+
+- **Encontrado:** tipo de lançamento `w5` com título próprio e campos definidos no cadastro de lançamentos (seção 40.1). Não há migração, teste nem entrada no histórico de versões dedicada. Uma entrada de histórico cita "Plano 5W2H" entre as permissões de Lançamentos, Conferências, Equipe e Setores.
+- **Testado localmente:** nenhum.
+- **Confirmado em execução:** nenhum.
+- **Classificação preliminar:** **Auditar antes de decidir.** Hipótese a verificar: pode ser absorvido pela Rotina (plano de ação com responsável e prazo) ou virar ferramenta compartilhada de acompanhamento. Não é decisão tomada.
+
+### 40.7 Transformação de produtos
+
+- **Encontrado:** tipo `trf`, com data, setor, produto de origem, quantidade de origem, produto resultante e quantidade resultante. Histórico de versões: restauração em 23/11/2026 (3.74.52 e 3.74.53), com a função voltando a ficar disponível em Registro > Lançamentos. Remoção registrada em 3.28.0 (07/11/2026), sem detalhe nesta leitura.
+- **Testado localmente:** nenhum.
+- **Confirmado em execução:** nenhum.
+- **Observação:** não há migração específica. Como a remoção de 3.28.0 e a restauração de 3.74.52 aconteceram, o comportamento atual precisa ser confirmado antes de classificar.
+- **Classificação preliminar:** **Auditar regras e finalidade antes de decidir.** Possível destino: subtipo de Movimentação, se houver transferência de estoque. Não criar módulo.
+
+### 40.8 Resumo para decisão
+
+| Item | Situação | Próxima ação |
+|---|---|---|
+| Conferências | Preservar como fluxo interno | Auditoria funcional |
+| Equipamentos | Incorporar a Temperaturas (proposta) | Inventariar Temperaturas |
+| Setores | Incorporar a Equipe e administração | Confirmar com o usuário |
+| Estoque | Auditar | Confirmar persistência |
+| Plano 5W2H | Auditar | Definir finalidade com o usuário |
+| Transformação | Auditar | Confirmar regra e relação com Movimentação |
+| Tipos fora da lista (40.1) | Decisão do usuário | Aprovar incorporação, ferramenta ou retirada |
+
+### 40.9 Limites
+
+- Nenhum item foi confirmado em execução.
+- Testes executados nesta etapa: `test-stock-catalog.mjs`, `test-equipment-persistence.mjs`, `check-team-sector-list.mjs`, `check-sector-hierarchy.mjs`, `check-notes.mjs` e `test-csv-import.mjs`, todos locais.
+- A auditoria geral permanece **em andamento**.
