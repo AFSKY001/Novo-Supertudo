@@ -237,7 +237,7 @@ A proporção 60–30–10 é referência, não regra rígida. Variações de lu
 
 ### Celular (aprovado)
 
-Barra inferior com cinco itens, nesta ordem: **Painel, Rotina, Desemp., Gestão, Ajustes**. Ícones e nomes sempre visíveis. Aplica-se a telas compactas, abaixo de 600 dp.
+Barra inferior com cinco itens, nesta ordem: **Painel, Rotina, Conferência, Gestão, Ajustes** (revisada na seção 45). Ícones e nomes sempre visíveis. Aplica-se a telas compactas, abaixo de 600 dp.
 
 ### Computador (aprovado)
 
@@ -1737,3 +1737,59 @@ A auditoria de Temperaturas e Equipamentos e a de Conferências estão **parcial
 ### 44.4 Efeito na auditoria
 
 Enquanto as pendências 44.3 não forem respondidas, a seção 28 segue válida e os destinos da seção 40 permanecem preliminares. Esta proposta não remove nenhuma funcionalidade. Conferência, Etiquetas, Perdas e Desempenho continuam preservados no inventário.
+
+## 45. Decisão final de menus principais (20/12/2026)
+
+**Decisão do usuário, registrada em 20/12/2026.** Esta seção revisa a seção 7 (navegação no celular), a seção 9 (estrutura funcional) e a seção 28.A (regra de entrada única de Rotina). A seção 44 fica como histórico da proposta anterior.
+
+### 45.1 Menus principais (5)
+
+1. **Painel**
+2. **Rotina** (execução e marcação de atividades, como no Super Tudo antigo)
+3. **Conferência**
+4. **Gestão**
+5. **Ajustes**
+
+Não há outros menus principais.
+
+### 45.2 Estrutura de Gestão
+
+- **Lançamentos**
+  - Movimentação
+  - Recebimento de frios
+  - Etiquetas
+  - Pedido para compras
+  - Vencidos e avariados
+  - Perdas
+  - Temperaturas
+- **Rotinas**: centro de configuração da Rotina. Nele se montam modelos, atribuições e demais ajustes da Rotina. A execução e a marcação ficam no menu principal Rotina.
+- **Avaliações**
+- **Equipe**
+- **Desempenho**
+
+### 45.3 Ajustamentos às decisões anteriores
+
+- **Seção 7 (celular):** a barra inferior passa a ser Painel, Rotina, Conferência, Gestão e Ajustes. Desempenho sai da barra e fica dentro de Gestão.
+- **Seção 9:** Desempenho deixa de ser módulo principal e passa a ser item de Gestão. Rotina continua como módulo de execução e ganha um centro de configuração dentro de Gestão.
+- **Seção 28.A (entrada única de Rotina):** a regra fica revista. Existem duas entradas com funções diferentes: **Rotina** no menu principal, para execução e marcação, e **Gestão > Rotinas**, para configuração. Não são duplicidade, porque cada uma tem uma função própria.
+- **Seção 44:** a proposta anterior foi substituída por esta decisão.
+
+### 45.4 Conferência
+
+Conferência é menu principal. Esta decisão substitui a classificação preliminar da seção 42.5, que a tratava como fluxo interno.
+
+### 45.5 Pontos não detalhados (não bloqueiam o registro)
+
+- Conteúdo exato da tela Rotina no menu principal: manter o comportamento de marcação do Super Tudo antigo, conforme a seção 25.
+- Conteúdo exato de Gestão > Rotinas: a ser detalhado na auditoria de Rotina.
+- Lugar de Setores: segue a seção 40.4 (estrutura de Equipe e administração), a confirmar.
+- Lugar do item de Ajustes em relação aos recursos administrativos: a ser detalhado na auditoria de Ajustes.
+
+### 45.6 Efeito sobre os itens sem destino
+
+Com esta decisão, os destinos preliminares da seção 40 mudam assim:
+- **Plano 5W2H, Transformação e Estoque:** continuam sem item próprio. Destino a definir na auditoria funcional.
+- **Conferências:** item principal, conforme a seção 45.4.
+- **Equipamentos:** apoio de Temperaturas em Gestão > Lançamentos, a confirmar.
+
+Nenhuma funcionalidade foi removida.
