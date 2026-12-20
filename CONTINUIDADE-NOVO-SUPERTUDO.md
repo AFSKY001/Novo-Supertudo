@@ -1401,3 +1401,75 @@ Nenhum outro teste foi executado. Os comandos não acessaram Supabase, Cloudflar
 
 - O histórico de versões registra "Restauração de Transformação de produtos" (3.74.52) e ícone da Transformação (3.74.53).
 - Esse recurso **não aparece no levantamento inicial da seção 24**. Deve ser inventariado antes de qualquer decisão sobre o módulo.
+
+## 39. Mapa dos menus do Super Tudo antigo (20/12/2026)
+
+**Fonte:** `index.html` do repositório antigo, commit `115b97b`, leitura somente. A estrutura abaixo vem da definição de menus (`PG`) e das listas de seções (`RSEC`). Alguns rótulos estão ofuscados no arquivo e foram marcados como "não resolvido". Nenhum menu foi acessado em execução.
+
+### 39.1 Estrutura observada
+
+**Grupo "Menus" (primeiro nível):**
+- Painel.
+- Rotina.
+- Avaliações.
+- Desempenho.
+
+**Grupo de Gestão (segundo nível):**
+- Lançamentos (chave `r:lanc`).
+- Rotina (`r:rot`).
+- Avaliações.
+- Conferências (`r:conf`).
+- Equipamentos (`r:eqp`).
+- Setores.
+- Um item com rótulo não resolvido.
+
+**Grupo "Registros – lançamentos":** um item para cada tipo de lançamento, incluindo Checklist, Pedido p/ prateleira, Entregas, Requisições, Etiquetas e outros.
+
+**Grupo "Bloco de notas":**
+- Ver notas compartilhadas (`r:notes`).
+- Criar e gerenciar notas próprias (`l:notes`).
+- Moderar notas da equipe (`m:notes`).
+
+**Lista de seções (`RSEC`):** Lançamentos, Rotina, Avaliações, Desempenho, Equipe, Setores, Estoque, Pedidos p/ Compras, dois itens não resolvidos e Plano 5W2H.
+
+**Ajustes:** o menu de configurações é acessado por uma rota separada (`config`) e contém histórico de atualizações, histórico de configurações e ferramentas administrativas liberadas por permissão. Não há, nesta leitura, um item "Ajustes" no grupo "Menus".
+
+### 39.2 Permissões de acesso aos menus
+
+- Acesso total para os papéis `master`, `admin` e `gerente`.
+- Demais usuários acessam itens conforme a lista de permissões. As chaves seguem os prefixos `r:` (ver), `l:` (criar/gerenciar) e `m:` (moderar).
+- A aba Avaliações tem regra própria: liberada por `ava` ou pelo papel de gerente.
+- Pedidos para Compras e Conferências têm regra própria de criação.
+- A permissão legada `ava` também libera a entrada em Gestão, para preservar o acesso antigo.
+
+### 39.3 Comparação com a navegação aprovada (seção 7)
+
+| Item do antigo | Destino proposto no novo | Observação |
+|---|---|---|
+| Painel | Painel | Corresponde. |
+| Rotina (nível 1 e Gestão) | Rotina | Aparece em dois lugares no antigo; no novo, deve haver um só ponto de entrada. |
+| Avaliações (nível 1) | Gestão > Avaliações | Conflito: a seção 28 coloca Avaliações dentro de Gestão, mas no antigo aparece como item de primeiro nível. Decisão a registrar. |
+| Desempenho | Desemp. | Corresponde. |
+| Lançamentos e tipos | Gestão > Lançamentos | Corresponde à seção 28. Os tipos precisam de inventário próprio. |
+| Conferências | Não definido | Não aparece na seção 28. Pendência. |
+| Equipamentos | Não definido | Não aparece na seção 28. Pendência. |
+| Setores | Gestão ou Ajustes | Não definido. A seção 28 não lista Setores; a seção 4 trata a hierarquia como base compartilhada. |
+| Equipe | Gestão > Equipe | Corresponde. |
+| Estoque | Não definido | Pendência 15 (Catálogo). |
+| Pedidos p/ Compras | Gestão > Lançamentos (Pedidos para compras) | Corresponde, sujeito à auditoria da seção 30.4. |
+| Plano 5W2H | Não definido | Não aparece na seção 28. |
+| Bloco de notas | Recurso compartilhado | Seção 26 e seção 36.2. |
+| Ajustes | Ajustes | Corresponde. Sem inventário completo. |
+| Transformação de produtos | Não definido | Encontrado no histórico de versões, não no menu. Pendência 15. |
+
+### 39.4 Conflitos e pendências de decisão
+
+1. **Avaliações:** dentro de Gestão (seção 28) ou no primeiro nível (como no antigo)?
+2. **Conferências, Equipamentos, Setores, Estoque, Plano 5W2H e Transformação:** cada um precisa de destino (módulo próprio, item de Gestão, item de Ajustes ou retirada com justificativa). A seção 28 proíbe novos itens em Gestão sem aprovação.
+3. **Rotina em dois lugares:** confirmar um único ponto de entrada.
+
+### 39.5 Limites
+
+- Dois itens de Gestão e dois de `RSEC` têm rótulo ofuscado e não foram resolvidos.
+- Não foi verificada a visibilidade de cada item para cada papel em execução.
+- A classificação acima é preliminar.
