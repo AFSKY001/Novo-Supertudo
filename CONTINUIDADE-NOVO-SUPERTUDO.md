@@ -586,7 +586,7 @@ O aplicativo só será considerado pronto quando:
 ### Controle de estado
 
 - **Pesquisado:** referências de design da Apple HIG (consulta parcial, com as páginas em formato `.md`) e Material Design 3 (consulta incompleta, pois as páginas não foram verificáveis com a ferramenta usada); diagnóstico Supabase de 20/12/2026, registrado como histórico.
-- **Auditado parcialmente:** Painel do Super Tudo antigo, com inspeção de código, testes e documentação em escopo parcial; Rotina, temperaturas, refrigeração, avaliações, ranking e agregações por setor também têm achados específicos registrados na seção 27. Nenhum desses módulos foi declarado integralmente auditado. A existência de código não comprova funcionamento completo.
+- **Auditado parcialmente:** Painel, lançamentos operacionais (inventário inicial de tipos e indicadores), equipamentos/temperaturas e permissões/RLS do Super Tudo antigo, além dos achados já registrados sobre Rotina, avaliações, ranking, refrigeração e agregações por setor. O detalhamento adicional está na seção 29. Nenhum desses módulos foi declarado integralmente auditado. A existência de código ou de uma policy não comprova o funcionamento ponta a ponta.
 - **Aprovado:** o planejamento dos nove pacotes, a organização única, a arquitetura modular, a diretriz de evolução do Super Tudo antigo, a regra de identidade própria e a preservação da Rotina antiga (seção 25).
 - **Pendente:** as oito pendências abaixo e as pendências de classificação e auditoria das seções 24 a 26.
 - **Precisa de pesquisa:** limites e tipos de anexos; mecanismos de pendências persistentes e sincronização confiável; edição de ocorrências sem alterar a recorrência inteira; atribuição em lote mantendo execuções individuais; justificativas e dispensas autorizadas; indicadores para encarregados e gerentes; relatórios automáticos futuros.
@@ -618,7 +618,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Próximo passo
 
-A auditoria parcial do Painel está registrada na seção 27. Próxima etapa: concluir o rastreamento dos lançamentos operacionais, das permissões efetivas de leitura/RLS e dos fluxos completos de avaliações e refrigeração, consolidando os achados em blocos. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
+A auditoria parcial do Painel e os novos achados de lançamentos e RLS estão registrados nas seções 27 e 29. Próxima etapa: aprofundar os fluxos de Perdas, Vencidos/Avariados, Recebimento de frios, Pedidos para compras e Movimentação, além de completar a matriz de acesso por pessoa/setor e rastrear avaliações e refrigeração ponta a ponta. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
 ### Histórico de decisões
 
@@ -639,6 +639,7 @@ A auditoria parcial do Painel está registrada na seção 27. Próxima etapa: co
 ## 23. Checklist da próxima etapa
 
 - [x] Realizar a primeira auditoria parcial do Painel e registrar achados confirmados; a auditoria integral e a classificação final de todos os recursos continuam pendentes.
+- [ ] Mapear integralmente os campos, estados, regras e permissões dos lançamentos operacionais aprovados para o novo menu Gestão.
 - [ ] Definir o nome do domínio do Novo-Supertudo.
 - [ ] Definir os limites de custo de IA para uso além dos testes.
 - [ ] Conferir o texto integral do Pacote 9 para diálogos, confirmações e exclusões.
@@ -850,3 +851,54 @@ O menu **Gestão** deverá conter somente:
 - Não acrescentar outros módulos ao menu Gestão sem aprovação do usuário.
 - Checklist não será uma opção independente no menu Gestão. Sua administração deve estar relacionada à criação e manutenção dos modelos utilizados pela Rotina; o local exato dessa função ainda será definido.
 - Esta estrutura é requisito aprovado para o planejamento e não autoriza programação ou alteração de código.
+
+
+## 29. Auditoria parcial dos lançamentos operacionais e permissões (20/12/2026)
+
+### 29.1 Princípio de autorização identificado no sistema antigo
+
+- Foi localizada uma separação explícita entre permissões de leitura e de gravação: `can_read_kind` e `can_write_kind`.
+- A policy de leitura de `app_records` verifica organização e permissão específica do tipo de registro. A sincronização incremental também consulta as regras de leitura.
+- Uma migração posterior reforça o escopo por organização nas policies de leitura, inserção e atualização. O sistema antigo evoluiu de uma seleção de organização atual para funções que recebem `org_id` explicitamente e verificam associação ativa.
+- Há regras específicas para leitura de equipe, setores, cargos, modelos de checklist, equipamentos e Rotina. Algumas permissões de leitura são diferentes das permissões de escrita.
+- Foram encontradas exceções hierárquicas: a liderança pode consultar membros da equipe conforme vínculo e permissões; o funcionário pode consultar seu próprio perfil e, em migração posterior, o perfil de sua liderança direta.
+- O código antigo contém estrutura multi-organização. **Não transportar essa arquitetura para o Novo-Supertudo**, cuja decisão aprovada é uma única organização (o supermercado). O princípio aproveitável é a autorização no banco por registro, módulo e alcance individual, separando leitura de gravação.
+- A matriz final do sistema antigo ainda não está completamente mapeada. As funções e migrations demonstram regras programadas, mas não comprovam por si só a configuração efetiva de cada usuário ou todos os caminhos de consulta.
+- Referências: [permissões de leitura](https://github.com/AFSKY001/super-tudo/blob/main/supabase/migrations/20261117122613_sync_read_permissions.sql), [escopo por organização e RLS](https://github.com/AFSKY001/super-tudo/blob/main/supabase/migrations/20261124203938_multi_org_membership_scoped_rls.sql), [permissões da Rotina](https://github.com/AFSKY001/super-tudo/blob/main/supabase/migrations/20261130211833_routine_hierarchical_visibility_and_marking.sql), [visibilidade hierárquica](https://github.com/AFSKY001/super-tudo/blob/main/supabase/migrations/20261203095747_allow_employee_read_direct_team_leader_profile.sql).
+
+### 29.2 Equipamentos e temperaturas
+
+- O cadastro de equipamento contém, no mínimo, nome, número/identificação, categoria, limite ideal e limite tolerável. O teste de persistência usa um freezer com limites −18 °C e −12 °C.
+- O sistema exige que o limite tolerável seja estritamente maior que o ideal e valida isso antes de alterar o estado salvo.
+- O teste de persistência cobre criação, edição e exclusão com sucesso, cancelamento de exclusão e rollback local quando a gravação falha. Isso é evidência de cenários automatizados para o handler, não prova de testes reais com o Supabase ou dispositivos.
+- Um novo lançamento de temperatura exige equipamento cadastrado e temperatura numérica finita. O teste de contrato confirma que a validação ocorre antes da criação do registro.
+- O histórico permite edição de medições existentes; a validação de equipamento existente se aplica à criação, não bloqueando edição de registros históricos não vinculados.
+- A tela tem resumo próprio filtrado por data, equipamento e pesquisa, com quantidade de medições e equipamentos medidos.
+- **Classificação preliminar:** Preservar o cadastro e histórico; Aprimorar a clareza dos limites, a experiência de lançamento e o acompanhamento; Corrigir ou acrescentar alertas e encaminhamento de medições em atenção/risco conforme regras a definir. A classificação final depende do fluxo integral e de testes.
+- Referências: [teste de persistência de equipamentos](https://github.com/AFSKY001/super-tudo/blob/main/scripts/test-equipment-persistence.mjs), [contratos de temperatura e equipamento](https://github.com/AFSKY001/super-tudo/blob/main/scripts/check-ui-standards.mjs), [documentação de formulários](https://github.com/AFSKY001/super-tudo/blob/main/docs/UI-DESIGN-SYSTEM.md).
+
+### 29.3 Inventário de lançamentos e indicadores identificados
+
+Os testes e a documentação do sistema antigo identificam os seguintes tipos de lançamentos e resumos próprios:
+
+- **Perdas e desperdício:** indicadores de quantidade e valor.
+- **Vencidos e avariados:** históricos separados em com troca e sem troca; resumos de custo total, unidades e ocorrências. Há histórico de produto que reúne códigos repetidos entre vencidos e avariados e identifica registros sem código.
+- **Recebimento de frios:** resumo com quantidade do mês atual, quantidade do mês anterior e variação; mantém histórico e fluxo de novo recebimento.
+- **Pedidos para compras:** resumo de pedidos registrados, produtos solicitados e pedidos em aberto.
+- **Movimentação:** separa entrada de produtos e alteração de preço; possui listas importadas, itens nas listas e motivos pendentes. Entrega de etiquetas aparece como ação adicional no fluxo antigo.
+- O sistema antigo também contém outras categorias, como transformação, requisição de fitas, achados e perdidos, ordens de refrigeração, entregas, vendas por caixa, identificação de lotes, produtos sem venda, rupturas e etiquetas. **A existência dessas telas não autoriza adicioná-las ao menu Gestão novo.** O menu aprovado na seção 28 é a lista fechada; recursos fora dela só podem ser incluídos após aprovação expressa.
+- Os resumos específicos usam dados salvos e evitam números artificiais quando não há registros. Testes de contrato confirmam a presença dos indicadores e alguns cenários de execução para histórico de listas/produtos.
+- **Limitação:** a inspeção atual confirmou categorias e semântica de indicadores, mas ainda não mapeou integralmente campos obrigatórios, estados, anexos, regras de aprovação, relações entre registros, fórmulas financeiras, importação e correção/exclusão de cada lançamento.
+- **Classificação preliminar:** Preservar a separação por natureza e os indicadores coerentes com cada processo; Aprimorar consistência, filtros, histórico e rastreabilidade; Corrigir cálculos e fluxos somente após validação com casos reais. Não retirar funções sem justificativa e aprovação.
+- Referências: [consistência dos lançamentos](https://github.com/AFSKY001/super-tudo/blob/main/scripts/check-launch-consistency.mjs), [testes de layout e indicadores](https://github.com/AFSKY001/super-tudo/blob/main/scripts/check-movement-layout.mjs), [resumos do histórico](https://github.com/AFSKY001/super-tudo/blob/main/scripts/test-launch-history-summaries.mjs), [documentação dos lançamentos](https://github.com/AFSKY001/super-tudo/blob/main/docs/UI-DESIGN-SYSTEM.md).
+
+### 29.4 Implicações para o Novo-Supertudo
+
+- Manter o menu Gestão exatamente como aprovado na seção 28; esta auditoria não altera a decisão.
+- Os sete lançamentos devem possuir modelos de dados, validações, histórico e indicadores coerentes com sua natureza, sem forçar todos a um formulário genérico.
+- Indicadores devem distinguir quantidade, valor, unidade de medida, período e status, sem somar eventos diferentes como se fossem equivalentes.
+- Separar autorização de leitura, criação, edição, exclusão, administração e alcance dos registros. Um usuário pode precisar lançar temperatura sem receber acesso amplo a todos os cadastros ou dados de outros setores.
+- O alcance individual e por módulo aprovado para o Novo-Supertudo deve ser aplicado no banco, respeitando a organização única e os ajustes individuais de permissão.
+- Nenhuma dessas conclusões autoriza implementação. A auditoria funcional completa permanece pendente.
+
+**Status:** levantamento parcial confirmado em código, testes e documentação. Não foram executados testes no Supabase antigo, não foi inspecionada a configuração ao vivo de permissões e não foram alterados arquivos ou dados do repositório antigo.
