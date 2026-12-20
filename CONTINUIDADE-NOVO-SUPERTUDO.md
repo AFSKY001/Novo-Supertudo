@@ -618,7 +618,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Próximo passo
 
-Os fluxos de Perdas, Vencidos/Avariados, Recebimento de frios, Pedidos para compras e Movimentação foram aprofundados parcialmente e registrados na seção 30. Próxima etapa: mapear campos e estados restantes, rastrear persistência e sincronização ponta a ponta, validar regras de troca e custos com cenários de teste e completar a matriz de acesso por pessoa/setor. Permanecem pendentes os fluxos completos de avaliações e refrigeração. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
+A seção 31 consolida auditoria de sincronização/persistência, limites de RLS, avaliações públicas e recebimento de frios. Próxima etapa: fechar a matriz de permissões por tipo de registro e usuário, rastrear os lançamentos restantes e avaliações/refrigeração ponta a ponta, e converter todos os achados em requisitos priorizados por módulo. A auditoria do sistema antigo permanece parcial; não declarar conclusão integral. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
 ### Histórico de decisões
 
@@ -970,3 +970,64 @@ Os testes e a documentação do sistema antigo identificam os seguintes tipos de
 A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
 
 **Status:** aprofundamento parcial concluído com leitura de código e testes de contrato/execução disponíveis. Ainda faltam os esquemas completos dos formulários, todos os handlers de edição/exclusão, persistência remota e sincronização, cenários concorrentes e validação ponta a ponta. Nenhuma alteração foi feita no repositório antigo, código do Novo-Supertudo, banco, Supabase ou Cloudflare.
+
+
+## 31. Auditoria consolidada de sincronização, RLS, avaliações e recebimento (20/12/2026)
+
+**Fontes inspecionadas:** `docs/SYNC-RELIABILITY-TEST-PLAN.md`, `index.html`, `routine.js`, migrations de sincronização/RLS e avaliação pública, Edge Functions `evaluation-public` e `evaluation-links`, e scripts de teste/contrato. Repositório antigo somente leitura.
+
+### 31.1 Persistência local e sincronização
+
+- O estado operacional permanece em `localStorage`; a fila de sincronização é armazenada separadamente por identidade e organização na chave `st_cloud_sync_v1:<org>:<user>`.
+- Alterações são detectadas comparando o estado atual com uma linha de base e enfileiradas por `module|record_id`. Cada operação recebe `client_id`, módulo, registro, tipo, revisão-base, conteúdo e indicação de exclusão.
+- A gravação usa `sync_push(p_ops, p_org_id)`; a leitura usa `sync_pull(p_since, p_org_id)`. As RPCs explícitas validam associação ativa na organização indicada e verificam permissão de leitura/gravação por tipo de registro.
+- A gravação usa revisão-base para detectar conflito. A resposta pode conter revisão e snapshot remoto; o cliente preserva a operação local em conflito e oferece resolução humana, em vez de substituir silenciosamente os dados.
+- O cliente valida a identidade da fila, bloqueia sincronização se o armazenamento local falhar, preserva a última fila gravada, interrompe o envio e exige recuperação/recarregamento após falha. O código também protege contra troca de usuário durante uma operação assíncrona usando geração/identidade.
+- A exclusão é representada por tombstone no servidor; o pull retorna `deleted_at` e dados nulos para registros excluídos.
+- A migration `20261123165349_serialize_sync_push_per_org.sql` adiciona advisory lock transacional por organização para serializar o processamento da fila e fechar a corrida de idempotência/primeira gravação dentro da mesma organização.
+- **Limitação de escala confirmada:** o cliente ainda chama `sync_pull` com `p_since: null`, buscando snapshot completo em cada atualização. A RPC agrega os registros em um único JSON e não tem paginação explícita. O cursor incremental existe na função SQL, mas não é usado pelo cliente. Não ativar cursor sem watermark do servidor, avanço atômico, paginação, tombstones, troca de identidade e reconciliação após mudança de permissões.
+- O JavaScript de sincronização está embutido/ofuscado no `index.html`; o próprio plano de confiabilidade recomenda recuperar a fonte legível ou reconstruir o módulo antes de mudanças estruturais.
+- **Testes existentes:** `check-sync-contract.mjs` verifica contratos estruturais e sintaxe; `test-sync-persistence.mjs` contém harnesses isolados para falha de armazenamento, JSON inválido, isolamento de identidade, recuperação, bloqueio de envio e rollback de ações da Rotina. O plano lista nove testes E2E necessários com dois aparelhos/usuários, rede offline, conflitos, resposta perdida, sessão expirada, revogação de permissão e carga.
+- **Limite de validação desta etapa:** os scripts foram inspecionados, não executados nesta auditoria. Harnesses isolados e verificações estáticas não equivalem a E2E; não houve teste com aparelhos reais, JWTs independentes ou falha real de rede. Não declarar sincronização integralmente validada.
+- **Direção para o Novo-Supertudo:** preservar fila durável, isolamento por identidade, idempotência, revisões, tombstones, recuperação e resolução explícita de conflitos; aprimorar legibilidade, observabilidade, pull incremental paginado, controle de concorrência e testes automatizados reais.
+
+### 31.2 RLS e alcance de dados no sistema antigo
+
+- As RPCs multi-organização mais recentes usam `p_org_id` explícito e validam associação ativa; não dependem do helper legado `current_org_id()` para selecionar a organização da sincronização.
+- `can_read_kind_for_org` e `can_write_kind_for_org` separam leitura e gravação. As regras variam por tipo de registro: lançamentos comuns, configurações, equipe, equipamentos, Rotina, pedidos e conferências têm exceções próprias.
+- Administradores e gerentes possuem leitura ampla de registros operacionais dentro da organização antiga; tipos `cfg:` têm restrições específicas. Leitura de equipe subordinada depende de vínculo e permissão de liderança. Pedidos/conferências têm exceções de papel e permissão. A leitura de equipamentos/temperaturas possui regra própria.
+- A RLS de `app_records` aplica associação ativa e `can_read_kind_for_org`; a gravação verifica permissão de escrita e autor da alteração. `app_records` e `sync_ops` não são concedidas diretamente ao cliente autenticado na arquitetura descrita; sincronização ocorre pelas RPCs.
+- Helpers legados `current_org_id()`, `has_perm()`, `can_read_kind()` e `can_write_kind()` não devem ser reutilizados como autoridade de organização em arquitetura multiempresa porque dependem de seleção implícita da organização. As RPCs explícitas são o padrão mais seguro observado.
+- Há regras de papéis legados que precisam ser reconciliadas com a constraint de papéis; o plano histórico já apontou referências a `subgerente` e `supervisor` que podem não corresponder aos papéis aceitos pela tabela. Não presumir que todo ramo de código seja alcançável.
+- **Limite:** esta auditoria lê migrations e documentação histórica; não consulta o catálogo atual do banco, não testa JWTs e não confirma que todas as migrations do repositório foram aplicadas no ambiente atual. A matriz de permissões por registro/usuário permanece incompleta.
+- **Direção para o Novo-Supertudo:** preservar a separação leitura/escrita e RLS obrigatória; aplicar escopo individual e por módulo conforme requisito já aprovado, não copiar multiempresa nem regras amplas por cargo do sistema antigo; testar usuário, papel, permissão, setor, vínculo, registro e tentativa de acesso direto/indireto.
+
+### 31.3 Avaliações públicas e internas
+
+- A criação de link público exige usuário autenticado e perfil admin/gerente (ou master global), organização ativa, tipo/nome/grupo válidos, 1 a 80 perguntas com enunciado e pelo menos um alvo (pessoa, setor ou nome). O token é aleatório de 32 bytes representado em hexadecimal (64 caracteres); o link possui validade configurável de 1 a 365 dias e pode ser revogado.
+- A consulta pública verifica token, status ativo e expiração. O envio exige resposta inteira de 1 a 4 para todas as perguntas e limita observação a 1.500 caracteres. O registro é inserido com `anonymous: true`, `created_by: null` e `updated_by: null`; não há campo de identidade do respondente no formulário público.
+- O registro, entretanto, conserva o alvo da avaliação (pessoa/setor/nome), grupo avaliador e ID do link. Assim, anonimato significa não identificar o respondente no registro, não que o objeto avaliado ou o contexto sejam anônimos.
+- **Risco confirmado no código:** o endpoint público não marca o link como consumido, não limita o número de respostas por link e não apresenta mecanismo explícito de rate limit/antiabuso. O mesmo link ativo pode receber múltiplas respostas até expirar ou ser revogado. Isso pode ser intencional em pesquisas coletivas, mas precisa de regra explícita, proteção contra spam e monitoramento. Não converter em link de uso único sem decisão de produto.
+- O endpoint usa CORS `*`; avaliar restrição de origem quando compatível com compartilhamento externo, sem tratar CORS como mecanismo de autenticação. A segurança do token, expiração, revogação e validação do payload continuam essenciais.
+- O ranking legado ainda combina média de avaliação individual (escala 1–4 convertida para 0–10) com média de pontuação de checklist e dá peso igual às categorias disponíveis. Quantidades de avaliações e checklists são calculadas, mas não aparecem no resumo individual. Isso não comprova comparabilidade nem confiabilidade estatística.
+- **Decisão já aprovada para o Novo-Supertudo:** Rotina é a fonte principal de execução/desempenho; Checklist é somente administração de modelos incorporados à Rotina. Portanto, não reutilizar pontuação de execução de checklist no ranking de desempenho. Separar opinião/avaliação, desempenho objetivo da Rotina e eventual ranking, com critérios, período, amostra e confiabilidade visíveis.
+- **Testes existentes:** contratos de acessibilidade pública (idioma, tema, movimento reduzido, foco, responsividade, alvo de toque, anúncios de erro/sucesso, anonimato declarado, respostas obrigatórias, bloqueio de duplo envio e retry) e teste de agregação indexada de avaliações por pessoa/período. São verificações de código/harness, não validação de anonimato ponta a ponta nem estudo com respondentes. Os scripts não foram executados nesta etapa.
+
+### 31.4 Recebimento de frios — validação adicional
+
+- O recebimento usa modelo reservado de conferência `rec`, protegido contra exclusão pela interface. A aplicação restaura o modelo padrão se o modelo persistido estiver ausente, vazio ou inválido e preserva uma personalização válida. O fluxo também valida o modelo ao abrir/criar recebimento e ao aplicar sincronização remota.
+- O histórico abre ocorrências de recebimento e permite consulta/edição; o resumo mensal compara somente número de recebimentos registrados no mês atual e no anterior.
+- O teste `check-chilled-receiving-summary.mjs` contém cenários isolados para contagem mensal, variação, estado sem base anterior, integridade do modelo reservado e tolerância a provedor opcional de pontuação. Foi inspecionado, não executado.
+- **Limitação funcional:** o resumo não mede quantidade de itens/caixas, divergências, rejeições, temperaturas, lotes/validade ou duração. A existência de um modelo guiado não comprova que todos esses campos sejam obrigatórios ou coletados.
+- **Direção:** preservar modelo reservado, restauração segura, histórico e conferência; aprimorar métricas de qualidade do recebimento e rastreabilidade somente depois de auditar os itens reais do modelo e os dados que os funcionários conseguem lançar.
+
+### 31.5 Matriz de decisão preliminar
+
+| Área | Preservar | Corrigir / aprimorar / validar |
+|---|---|---|
+| Sincronização | Fila durável, isolamento por usuário, revisão-base, idempotência, tombstones e conflito explícito | Pull completo sem paginação, código ofuscado, falta de E2E em aparelhos reais |
+| Segurança de dados | RPCs com organização explícita, RLS, leitura separada de escrita | Matriz incompleta, testar alcance individual, alinhar papéis e políticas |
+| Avaliações | Links aleatórios, expiração, revogação, respostas obrigatórias e ausência de identidade do respondente | Múltiplos envios sem limite/rate limit, anonimato explicado, ranking sem amostra visível |
+| Recebimento de frios | Modelo reservado recuperável, conferência e histórico | Indicadores superficiais; auditar modelo e qualidade/volume do recebimento |
+
+**Status:** bloco amplo de leitura de código, migrations, Edge Functions e scripts concluído parcialmente. Os testes foram inspecionados, mas não executados; não houve consulta nem alteração do banco, Supabase ou Cloudflare nesta etapa. Não foi alterado o repositório antigo nem o código do Novo-Supertudo. A auditoria geral permanece parcial.
