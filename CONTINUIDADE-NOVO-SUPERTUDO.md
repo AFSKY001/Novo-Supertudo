@@ -16,7 +16,7 @@ O sistema deve ser:
 - Organizado para receber novas funcionalidades.
 - Acessível, responsivo e fácil de manter.
 
-Este documento consolida o planejamento aprovado. **O planejamento está aprovado; a programação ainda não está autorizada.**
+Este documento consolida o planejamento aprovado. **O planejamento está aprovado com nove pacotes; a programação ainda não está autorizada.**
 
 ## 2. Repositório, dados e limites do projeto
 
@@ -54,8 +54,12 @@ Decisões aprovadas (Pacote 2):
 
 Detalhes técnicos de implementação do esquema `novo_supertudo` ficam sujeitos à validação antes da implementação.
 
-Pendência de infraestrutura:
-- Domínio do Novo-Supertudo: ainda não definido. Cada aplicativo terá seu próprio domínio Cloudflare. Depois da definição, configurar os Redirect URLs permitidos no Supabase.
+### Hospedagem e domínio (Pacote 9)
+
+- Durante o desenvolvimento, usar **Cloudflare Pages gratuito**.
+- Domínio próprio somente antes da publicação oficial.
+- Cada aplicativo terá seu próprio domínio Cloudflare.
+- Nome do domínio: ainda não definido. Depois da definição, configurar os Redirect URLs permitidos no Supabase.
 
 ## 4. Diretriz obrigatória para decisões de design
 
@@ -126,6 +130,7 @@ A proporção 60–30–10 é referência, não regra rígida. Variações de lu
 - Área de toque: 48×48 dp, com pelo menos 8 dp entre alvos.
 - Peso: 400. Tamanho óptico: automático.
 - Rótulo sob o ícone: 12 px, aprovado com teste; passar para 14 px se algum nome cortar ou ficar pequeno demais no celular.
+- **Espaço entre ícone e rótulo: 4 dp como valor inicial (Pacote 9), a ser confirmado em teste.**
 - Microanimações discretas nos ícones, respeitando acessibilidade.
 - Uma única família visual, com consistência entre celular, tablet e computador. Desenhos simples e reconhecíveis. Sem emojis como ícones funcionais.
 
@@ -173,6 +178,17 @@ Menu lateral expansível e recolhível.
 - Uma coluna como padrão. No computador, campos curtos e relacionados podem ficar lado a lado.
 - Campos longos ocupam a largura inteira. Preservar sequência lógica de preenchimento.
 - Erros próximos ao campo, com mensagens que expliquem como corrigir. Evitar validações que interrompam a digitação sem necessidade.
+
+### Diálogos, confirmações e exclusões (Pacote 9)
+
+- Diretrizes aprovadas no Pacote 9. Os detalhes completos desse conjunto não foram reproduzidos nesta conversa; confirmar o texto integral antes da implementação.
+- Já aprovado antes: ações de excluir e cancelar visualmente diferenciadas das ações principais; ações destrutivas não devem ser o caminho padrão.
+
+### Estados vazios e ações contextuais (Pacote 9)
+
+- Estados vazios explicativos: informar o que ainda não existe e por que, sem dados fictícios.
+- Ações contextuais: oferecer a próxima ação relevante junto ao estado vazio.
+- Respeita a regra de não criar conteúdo de exemplo sem autorização.
 
 ## 7. Estrutura funcional
 
@@ -238,14 +254,21 @@ A inteligência deve funcionar de forma discreta e proativa, dentro dos módulos
 - Respeitar integralmente permissões e alcance dos dados.
 - **Nenhuma sugestão executa alterações automaticamente.** Decisão e execução ficam com usuários autorizados.
 
-### Custos e provedores (pendente de definição)
+### Arquitetura de IA e provedores (Pacote 9)
+
+- Arquitetura **independente de provedor**: a troca de provedor de IA não exige reconstruir o aplicativo.
+- **Gemini** como primeiro candidato para testes gratuitos.
+- Testes sem contratação e sem cobrança automática.
+- Nenhuma assinatura ou plano pago deve ser ativado sem aprovação expressa do usuário.
+
+### Custos (pendente)
 
 - Usar regras programadas sempre que forem suficientes.
 - Acionar IA apenas quando agregar valor.
 - Processar operações sensíveis no servidor.
-- Registrar consumo, estabelecer limites e permitir controle administrativo.
-- Arquitetura independente do provedor de IA, para substituí-lo sem reconstruir o aplicativo.
-- Não presumir gratuidade de API de IA. Prever controle de custos e funcionamento dos recursos baseados em regras, sem depender de IA.
+- Registrar consumo e permitir controle administrativo.
+- Não presumir gratuidade de API de IA. Prever funcionamento dos recursos baseados em regras, sem depender de IA.
+- **Limites de custo ainda não definidos.**
 
 ## 10. Notificações e comunicação
 
@@ -273,7 +296,21 @@ O histórico de auditoria deve ser protegido contra alterações por usuários c
 - Monitoramento de erros, backup, exportação administrativa e testes de restauração.
 - Não prometer funcionamento offline completo sem implementação e testes.
 
-## 13. Testes e qualidade
+## 13. Animações e acessibilidade
+
+### Animações (aprovadas no Pacote 9)
+
+- Duração entre **150 e 200 ms** para transições e microanimações.
+- Movimento discreto, com função de feedback, não decorativo.
+- Respeitar `prefers-reduced-motion`: reduzir ou remover o movimento quando a preferência estiver ativa.
+
+### Acessibilidade (aprovada)
+
+- Contraste adequado, foco visível, alvos de toque de 48 dp e navegação por teclado.
+- Ampliação de texto até 200%.
+- Validação final ainda deve ser feita em testes reais.
+
+## 14. Testes e qualidade
 
 Quatro níveis de teste:
 
@@ -284,15 +321,16 @@ Quatro níveis de teste:
 
 A validação deve cobrir autenticação, RLS, CRUD, alcance de dados, anexos, notificações, relatórios, inteligência e recuperação de alterações.
 
-## 14. Ambientes e publicação
+## 15. Ambientes e publicação
 
 - Desenvolvimento, ambiente de testes e produção, separados.
-- GitHub para código e Cloudflare Pages para hospedagem.
+- GitHub para código e Cloudflare Pages para hospedagem (gratuito durante o desenvolvimento).
+- Domínio próprio somente antes da publicação oficial.
 - Supabase com migrações versionadas.
 - Testes antes de cada publicação.
 - Possibilidade de reversão.
 
-## 15. Ordem oficial de desenvolvimento
+## 16. Ordem oficial de desenvolvimento
 
 *Válida somente quando a programação for autorizada.*
 
@@ -305,7 +343,7 @@ A validação deve cobrir autenticação, RLS, CRUD, alcance de dados, anexos, n
 
 Construção incremental obrigatória: concluir e testar cada etapa antes de avançar.
 
-## 16. Critérios de conclusão
+## 17. Critérios de conclusão
 
 O aplicativo só será considerado pronto quando:
 - Cadastro, login e recuperação funcionarem.
@@ -319,46 +357,42 @@ O aplicativo só será considerado pronto quando:
 - Testes em celulares e computadores forem aprovados.
 - Backup e restauração tiverem sido testados.
 
-## 17. Preferências de trabalho
+## 18. Preferências de trabalho
 
 - O usuário usa principalmente celular **Android**. Instruções e entregas devem ser claras e práticas.
 - Trabalhar de forma incremental, sem quebrar o que já funciona.
 - Priorizar a experiência mobile, mantendo excelente experiência no computador.
 - O usuário pode não conseguir testar em ambientes de prévia; explicar o que foi alterado e como validar.
-- Atenção especial a acessibilidade (contraste, foco visível, alvos de toque e `prefers-reduced-motion`), áreas de toque e desempenho.
+- Atenção especial a acessibilidade, áreas de toque e desempenho.
 - Apresentar uma decisão por vez e aguardar aprovação.
 - Não iniciar implementação, telas, componentes, tabelas ou funcionalidades sem autorização.
 
-## 18. Estado atual
+## 19. Estado atual
 
 ### Último commit confirmado
 
-- `d2e612f835294ae776a61303686907c53497a34e`, na branch `main`, que consolida o planejamento. Este documento de correção será commitado em seguida; o hash do commit de correção é informado na confirmação do chat.
+- `590820ce2722b5e2e790e33f8f5ae01a80485c31`, na branch `main`, que corrigiu as classificações de aprovação. Este commit consolida o Pacote 9; o hash dele é informado na confirmação do chat.
 
 ### Planejamento aprovado
 
-- Os oito pacotes de planejamento estão aprovados, incluindo os ajustes acordados.
-- Decisões de interface aprovadas nesta conversa: navegação, tablet, ícones, rótulo de 12 px, formulários, organização do conteúdo e ações.
-- Refinamentos visuais, painéis inferiores expansíveis, formulários em tela inteira e proteção contra perda de alterações: aprovados.
-- Esquema `novo_supertudo`: aprovado no Pacote 2, com detalhes técnicos de implementação sujeitos à validação.
+- **Nove pacotes de planejamento aprovados**, incluindo os ajustes acordados.
+- Pacote 9 (20/12/2026): hospedagem gratuita durante o desenvolvimento; arquitetura de IA independente de provedor, com Gemini como primeiro candidato a testes gratuitos; espaço inicial de 4 dp entre ícone e rótulo; diretrizes de diálogos, confirmações e exclusões; estados vazios explicativos e ações contextuais; animações de 150–200 ms.
 
 ### Pendências não fechadas
 
-1. Domínio do Novo-Supertudo e Redirect URLs no Supabase.
-2. Provedor de IA, limites de custo e funcionamento dos recursos sem IA.
-3. Espaço entre ícone e rótulo: definir em teste.
-4. Pesquisa sobre diálogos e confirmações.
-5. Estados vazios, carregamento, erro e confirmação.
-6. Animações e feedback visual, com `prefers-reduced-motion`.
-7. Validação final de acessibilidade.
+1. Nome do domínio do Novo-Supertudo e Redirect URLs no Supabase (o momento de contratar o domínio já está definido: antes da publicação oficial).
+2. Limites de custo de IA.
+3. Confirmação em teste do espaçamento de 4 dp entre ícone e rótulo.
+4. Texto integral das diretrizes de diálogos, confirmações e exclusões do Pacote 9, para conferência antes da implementação.
+5. Validação final de acessibilidade em testes reais.
 
 ### Próximo passo
 
-Retomar pela pendência 4: pesquisa sobre diálogos e confirmações, com fontes antes de qualquer recomendação.
+Não há pesquisa de design aberta. A próxima etapa é definir o nome do domínio e os limites de custo, quando você quiser, antes de qualquer implementação autorizada.
 
-## 19. Checklist da próxima etapa
+## 20. Checklist da próxima etapa
 
-- [ ] Revisar diretrizes da Apple e do Material Design 3 para diálogos e confirmações.
-- [ ] Comparar alternativas de confirmação em celular e computador.
-- [ ] Apresentar opções com evidências, limitações e referências.
-- [ ] Aguardar aprovação do usuário antes de registrar a decisão.
+- [ ] Definir o nome do domínio do Novo-Supertudo.
+- [ ] Definir os limites de custo de IA.
+- [ ] Conferir o texto integral do Pacote 9 para diálogos, confirmações e exclusões.
+- [ ] Aguardar autorização antes de qualquer implementação.
