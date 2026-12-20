@@ -16,7 +16,7 @@ O sistema deve ser:
 - Organizado para receber novas funcionalidades.
 - Acessível, responsivo e fácil de manter.
 
-O aplicativo atende exclusivamente ao supermercado do usuário. Não criar complexidade SaaS multiempresa sem necessidade aprovada.
+O aplicativo atende exclusivamente ao supermercado do usuário. **Não haverá arquitetura multiempresa nem SaaS.**
 
 Este documento consolida o planejamento aprovado com nove pacotes e os requisitos complementares de interação, arquitetura modular e auditoria preliminar.
 
@@ -81,7 +81,15 @@ Detalhes técnicos de implementação do esquema `novo_supertudo` ficam sujeitos
 
 - Framework e bibliotecas: **pendente**. A escolha depende de inspeção e validação antes da programação.
 
-## 4. Arquitetura modular
+## 4. Arquitetura modular e organização única
+
+### Organização única
+
+- A tabela `Organizações` representa **exclusivamente uma única organização: o supermercado**.
+- **Não haverá arquitetura multiempresa nem SaaS.**
+- Usuários, setores e registros estarão vinculados a essa organização única.
+
+### Módulos
 
 - O aplicativo terá módulos integrados, mas cada módulo manterá suas próprias regras e registros.
 - A base compartilhada poderá conter usuários, setores, permissões, anexos, notificações e auditoria.
@@ -92,7 +100,6 @@ Detalhes técnicos de implementação do esquema `novo_supertudo` ficam sujeitos
 - Depois de concluído e testado, o Gestor de Visitas poderá ser incorporado como módulo, preservando funções e histórico.
 - A integração futura deverá avaliar cuidadosamente a autenticação compartilhada.
 - Não modificar tabelas, dados, políticas ou configurações do Gestor de Visitas sem plano de migração e autorização expressa.
-- Pendência de interpretação: a lista de tabelas do Pacote 2 inclui "Organizações". Confirmar se essa tabela representa apenas a organização única do supermercado, coerente com a regra de não criar complexidade multiempresa.
 
 ## 5. Diretriz obrigatória para decisões de design
 
@@ -310,6 +317,7 @@ Recursos compartilhados: pesquisa, filtros, histórico, comentários e menções
 ## 10. Autenticação, usuários e permissões
 
 - Supabase Auth. Cada usuário tem login próprio, com e-mail e senha.
+- Usuários, setores e registros estão vinculados à organização única (o supermercado).
 - O administrador pode:
   - gerenciar usuários;
   - criar e personalizar cargos;
@@ -383,7 +391,7 @@ Permitir configurações individuais e administrativas.
 
 Fluxos previstos: cadastro rápido; edição protegida; atribuição de responsáveis; acompanhamento; conclusão; cancelamento; reabertura autorizada; exclusão conforme permissões.
 
-O banco deve contemplar: organizações, setores, usuários e vínculos, cargos, permissões, exceções individuais, alcance dos dados, tarefas e atividades, indicadores, registros de desempenho, comentários, anexos, notificações, preferências e auditoria. Relacionamentos devem preservar autoria, organização, setor, responsáveis e histórico.
+O banco deve contemplar: a organização única (o supermercado), setores, usuários e vínculos, cargos, permissões, exceções individuais, alcance dos dados, tarefas e atividades, indicadores, registros de desempenho, comentários, anexos, notificações, preferências e auditoria. Relacionamentos devem preservar autoria, organização, setor, responsáveis e histórico.
 
 Operações importantes devem registrar: usuário responsável, data e hora, operação realizada e valores anteriores e posteriores, quando aplicável.
 
@@ -505,13 +513,13 @@ O aplicativo só será considerado pronto quando:
 
 ### Último commit confirmado
 
-- `db92b4c4c6a97b1a20aa6a2098d51d8d525c6543`, na branch `main`, que consolidou o Pacote 9. Este commit documental é informado na confirmação do chat.
+- `918528c46dca35840ba36084a2d17427ab94d278`, na branch `main`, que consolidou o planejamento de 20/12/2026.
 
 ### Planejamento aprovado
 
 - **Nove pacotes de planejamento aprovados**, incluindo os ajustes acordados.
 - Requisitos complementares de interação aprovados, com a regra de usar apenas os padrões que fizerem sentido para funcionalidades reais.
-- Arquitetura modular aprovada, com dados do Novo-Supertudo isolados em `novo_supertudo` e dados do Gestor de Visitas em `public`.
+- Arquitetura modular aprovada, com organização única (o supermercado), sem multiempresa nem SaaS, e dados do Novo-Supertudo isolados em `novo_supertudo`.
 - Auditoria preliminar de LGPD e CDC registrada como limitada à documentação.
 
 ### Pendências não fechadas
@@ -522,28 +530,27 @@ O aplicativo só será considerado pronto quando:
 4. Texto integral das diretrizes de diálogos, confirmações e exclusões do Pacote 9.
 5. Validação final de acessibilidade em testes reais.
 6. Escolha de framework e bibliotecas.
-7. Confirmação do papel da tabela "Organizações" frente à regra de não criar complexidade multiempresa.
-8. Correspondência final da numeração dos padrões de interação excluídos.
-9. Validações jurídicas e operacionais listadas na seção 16.
+7. Correspondência final da numeração dos padrões de interação excluídos.
+8. Validações jurídicas e operacionais listadas na seção 16.
 
 ### Próximo passo
 
 Não há pesquisa de design aberta. As próximas etapas dependem de decisões do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
-### Histórico de alterações
+### Histórico de decisões
 
 - 19/12/2026: criação do documento e registro das primeiras decisões de design e navegação.
 - 19/12/2026: consolidação do planejamento de identidade, tipografia, navegação, formulários e ações.
 - 20/12/2026: aprovação dos ícones (Material Symbols Outlined, opção B), tamanho e espessura, menu lateral recolhido, tablet e rótulo de 12 px.
 - 20/12/2026: consolidação do planejamento completo (pacotes 1 a 8) e correções de classificação.
-- 20/12/2026: Pacote 9 (hospedagem, IA, espaçamento, diálogos, estados vazios e animações).
+- 20/12/2026: Pacote 9 (hospedagem gratuita durante o desenvolvimento, IA independente de provedor com Gemini para testes, espaçamento inicial de 4 dp, diálogos, estados vazios e animações).
 - 20/12/2026: atualização documental de arquitetura modular, padrões de interação e auditoria preliminar de LGPD e CDC.
+- 20/12/2026: definição da organização única (o supermercado), sem arquitetura multiempresa ou SaaS, com usuários, setores e registros vinculados a ela.
 
 ## 23. Checklist da próxima etapa
 
 - [ ] Definir o nome do domínio do Novo-Supertudo.
 - [ ] Definir os limites de custo de IA.
 - [ ] Conferir o texto integral do Pacote 9 para diálogos, confirmações e exclusões.
-- [ ] Confirmar o papel da tabela "Organizações".
 - [ ] Escolher framework e bibliotecas após inspeção e validação.
 - [ ] Aguardar autorização expressa antes de qualquer implementação.
