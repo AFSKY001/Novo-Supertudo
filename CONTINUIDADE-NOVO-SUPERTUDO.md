@@ -16,7 +16,11 @@ O sistema deve ser:
 - Organizado para receber novas funcionalidades.
 - Acessível, responsivo e fácil de manter.
 
-Este documento consolida o planejamento aprovado. **O planejamento está aprovado com nove pacotes; a programação ainda não está autorizada.**
+O aplicativo atende exclusivamente ao supermercado do usuário. Não criar complexidade SaaS multiempresa sem necessidade aprovada.
+
+Este documento consolida o planejamento aprovado com nove pacotes e os requisitos complementares de interação, arquitetura modular e auditoria preliminar.
+
+**Status:** planejamento aprovado; atualização documental autorizada; **programação não autorizada**. Nenhuma funcionalidade descrita neste documento está implementada.
 
 ## 2. Repositório, dados e limites do projeto
 
@@ -32,6 +36,17 @@ Este documento consolida o planejamento aprovado. **O planejamento está aprovad
 - O Super Tudo antigo tem projeto Supabase próprio e não deve sofrer alterações.
 - O repositório é público: IDs de projetos e chaves não são registrados neste arquivo.
 
+### Limites da autorização atual
+
+A atualização documental está autorizada. **Não está autorizado:**
+- Criar ou alterar código, telas, componentes ou funcionalidades.
+- Instalar dependências.
+- Criar ou modificar tabelas, schemas, migrações ou políticas RLS.
+- Alterar Supabase, autenticação ou banco de dados.
+- Modificar Cloudflare ou configurações de infraestrutura.
+- Alterar o Gestor de Visitas.
+- Publicar ou implantar qualquer aplicativo.
+
 ## 3. Arquitetura e infraestrutura
 
 Decisões aprovadas (Pacote 2):
@@ -39,6 +54,7 @@ Decisões aprovadas (Pacote 2):
 - Supabase compartilhado com o projeto do Gestor de Visitas. Não criar um terceiro projeto Supabase.
 - Dados e tabelas próprios do Novo-Supertudo, separados dos do Gestor de Visitas.
 - Esquema exclusivo `novo_supertudo`.
+- Os dados atuais do Gestor de Visitas permanecem em `public`.
 - PostgreSQL.
 - Supabase Auth.
 - RLS em todas as tabelas, com isolamento por usuário via `auth.uid()`.
@@ -61,7 +77,24 @@ Detalhes técnicos de implementação do esquema `novo_supertudo` ficam sujeitos
 - Cada aplicativo terá seu próprio domínio Cloudflare.
 - Nome do domínio: ainda não definido. Depois da definição, configurar os Redirect URLs permitidos no Supabase.
 
-## 4. Diretriz obrigatória para decisões de design
+### Escolha de tecnologia
+
+- Framework e bibliotecas: **pendente**. A escolha depende de inspeção e validação antes da programação.
+
+## 4. Arquitetura modular
+
+- O aplicativo terá módulos integrados, mas cada módulo manterá suas próprias regras e registros.
+- A base compartilhada poderá conter usuários, setores, permissões, anexos, notificações e auditoria.
+- O Painel poderá consolidar dados de diferentes módulos, respeitando as permissões do usuário.
+- A inteligência só poderá analisar informações às quais tenha acesso autorizado.
+- Os relacionamentos entre módulos deverão preservar identificadores e histórico.
+- O Gestor de Visitas continuará funcionando separadamente durante o desenvolvimento do Novo-Supertudo.
+- Depois de concluído e testado, o Gestor de Visitas poderá ser incorporado como módulo, preservando funções e histórico.
+- A integração futura deverá avaliar cuidadosamente a autenticação compartilhada.
+- Não modificar tabelas, dados, políticas ou configurações do Gestor de Visitas sem plano de migração e autorização expressa.
+- Pendência de interpretação: a lista de tabelas do Pacote 2 inclui "Organizações". Confirmar se essa tabela representa apenas a organização única do supermercado, coerente com a regra de não criar complexidade multiempresa.
+
+## 5. Diretriz obrigatória para decisões de design
 
 Todas as decisões de design e experiência devem ser fundamentadas em pesquisa, evidências, documentação oficial e referências profissionais, não apenas em opinião.
 
@@ -85,7 +118,7 @@ Não copiar literalmente interfaces da Apple ou do Google. Adaptar os princípio
 - Quando não houver evidência suficiente, informar isso e propor teste.
 - Avançar uma decisão por vez e aguardar aprovação.
 
-## 5. Identidade visual e experiência
+## 6. Identidade visual e experiência
 
 ### Paleta — Petróleo, jade e gelo (aprovada)
 
@@ -130,11 +163,11 @@ A proporção 60–30–10 é referência, não regra rígida. Variações de lu
 - Área de toque: 48×48 dp, com pelo menos 8 dp entre alvos.
 - Peso: 400. Tamanho óptico: automático.
 - Rótulo sob o ícone: 12 px, aprovado com teste; passar para 14 px se algum nome cortar ou ficar pequeno demais no celular.
-- **Espaço entre ícone e rótulo: 4 dp como valor inicial (Pacote 9), a ser confirmado em teste.**
+- Espaço entre ícone e rótulo: 4 dp como valor inicial (Pacote 9), a confirmar em teste.
 - Microanimações discretas nos ícones, respeitando acessibilidade.
 - Uma única família visual, com consistência entre celular, tablet e computador. Desenhos simples e reconhecíveis. Sem emojis como ícones funcionais.
 
-## 6. Navegação e layout
+## 7. Navegação e layout
 
 ### Celular (aprovado)
 
@@ -190,7 +223,75 @@ Menu lateral expansível e recolhível.
 - Ações contextuais: oferecer a próxima ação relevante junto ao estado vazio.
 - Respeita a regra de não criar conteúdo de exemplo sem autorização.
 
-## 7. Estrutura funcional
+## 8. Padrões de feedback de interação
+
+### Regra essencial
+
+Usar somente os padrões que fizerem sentido para as funcionalidades reais do aplicativo. Não implementar todos os padrões indiscriminadamente e não criar funcionalidades para justificar efeitos.
+
+### Padrões aplicáveis, conforme o contexto
+
+1. **Carrega e confirma:** salvar, criar, enviar e concluir operações reais com o servidor.
+2. **Segurar para confirmar:** somente para ações excepcionalmente críticas.
+3. **Feedback animado de erro:** campos inválidos e formulários, sem depender do movimento para transmitir a informação.
+4. **Favoritar com resposta imediata:** somente se existir funcionalidade real de favoritos.
+5. **Transição de elemento compartilhado:** somente quando ajudar a compreender a navegação.
+6. **Copiado:** códigos, links e identificadores que possam ser copiados.
+7. **Explicação de botão desativado:** informar o que falta ou qual condição impede a ação.
+8. **Menu de ações adicionais:** somente onde houver várias ações secundárias relevantes.
+9. **Interruptor com mola:** configurações que realmente usem interruptores.
+10. **Desfazer:** ações reversíveis, quando a recuperação estiver garantida.
+11. **Progresso real:** uploads, exportações e operações demoradas com progresso mensurável.
+12. **Feedback háptico:** somente em eventos relevantes e quando suportado pelo dispositivo.
+
+### Padrões excluídos do escopo atual
+
+- Arrastar para confirmar.
+- Vidro líquido.
+- Assinatura ou paywall, pois não há assinatura planejada.
+
+*Observação de documentação: a numeração dos padrões excluídos segue o catálogo original de 15 padrões, enquanto a lista aplicável acima foi renumerada. Antes da implementação, confirmar a correspondência de cada item.*
+
+### Seis estados dos controles importantes
+
+1. Normal.
+2. Pressionado, com redução visual discreta de aproximadamente 3%.
+3. Carregando.
+4. Sucesso.
+5. Erro.
+6. Desativado.
+
+Todos devem ter feedback visual e textual e rótulos acessíveis.
+
+Regras:
+- Sucesso somente após confirmação real.
+- Erro deve explicar o problema.
+- Preservar dados quando uma operação falhar.
+- Botões desativados devem explicar o motivo quando aplicável.
+- Bloquear segundo toque durante operações em andamento.
+- Implementar idempotência ou proteção equivalente no servidor.
+- Não confundir bloqueio visual com segurança contra duplicidade.
+- Respeitar redução de movimento.
+- Animações normalmente entre 150 e 200 ms; até 400 ms apenas quando justificado.
+- Alvos de toque: pelo menos 44×44 pt no contexto iOS e buscar 48×48 dp em Android e web.
+- Compatibilidade com leitores de tela.
+- Componentes reutilizáveis, definidos após a escolha tecnológica e a inspeção do código.
+
+### Testes de interação obrigatórios
+
+- Internet lenta.
+- Dois toques rápidos.
+- Erro do servidor.
+- Conexão interrompida durante envio.
+- Cancelamento de compra, apenas se futuramente existir compra.
+- Redução de movimento ativada.
+- VoiceOver e TalkBack.
+- Celulares antigos.
+- Permissão negada.
+- Repetição de requisições e idempotência.
+- Preservação dos dados após falhas.
+
+## 9. Estrutura funcional
 
 O aplicativo terá cinco módulos principais.
 
@@ -206,7 +307,7 @@ O aplicativo terá cinco módulos principais.
 
 Recursos compartilhados: pesquisa, filtros, histórico, comentários e menções, anexos, notificações, auditoria e exportação em PDF e Excel.
 
-## 8. Autenticação, usuários e permissões
+## 10. Autenticação, usuários e permissões
 
 - Supabase Auth. Cada usuário tem login próprio, com e-mail e senha.
 - O administrador pode:
@@ -227,7 +328,9 @@ Sem autorização, exibir: "Você não tem acesso a esta funcionalidade."
 
 Alterações administrativas devem ser registradas, e o sistema deve impedir a exclusão ou desativação acidental do último administrador.
 
-## 9. Inteligência integrada
+A inteligência só analisa informações às quais o usuário tenha acesso autorizado.
+
+## 11. Inteligência integrada
 
 **Fora do escopo inicial:** assistente conversacional. Não criar chatbot, tela de conversa com IA, botão de assistente, campo para perguntas à IA nem interface de chat.
 
@@ -270,13 +373,13 @@ A inteligência deve funcionar de forma discreta e proativa, dentro dos módulos
 - Não presumir gratuidade de API de IA. Prever funcionamento dos recursos baseados em regras, sem depender de IA.
 - **Limites de custo ainda não definidos.**
 
-## 10. Notificações e comunicação
+## 12. Notificações e comunicação
 
 Prever notificações no aplicativo, e-mail e push, para lembretes, atribuições, atrasos, conclusões, resumos, comentários, menções e anexos ou fotografias.
 
 Permitir configurações individuais e administrativas.
 
-## 11. Fluxos, dados e rastreabilidade
+## 13. Fluxos, dados e rastreabilidade
 
 Fluxos previstos: cadastro rápido; edição protegida; atribuição de responsáveis; acompanhamento; conclusão; cancelamento; reabertura autorizada; exclusão conforme permissões.
 
@@ -286,7 +389,7 @@ Operações importantes devem registrar: usuário responsável, data e hora, ope
 
 O histórico de auditoria deve ser protegido contra alterações por usuários comuns.
 
-## 12. Funcionamento, desempenho e proteção
+## 14. Funcionamento, desempenho e proteção
 
 - Aplicativo prioritariamente online.
 - Rascunhos protegidos, sincronização pendente explícita e recuperação de alterações.
@@ -296,21 +399,52 @@ O histórico de auditoria deve ser protegido contra alterações por usuários c
 - Monitoramento de erros, backup, exportação administrativa e testes de restauração.
 - Não prometer funcionamento offline completo sem implementação e testes.
 
-## 13. Animações e acessibilidade
+## 15. Animações e acessibilidade
 
 ### Animações (aprovadas no Pacote 9)
 
 - Duração entre **150 e 200 ms** para transições e microanimações.
+- Até 400 ms somente quando justificado.
 - Movimento discreto, com função de feedback, não decorativo.
 - Respeitar `prefers-reduced-motion`: reduzir ou remover o movimento quando a preferência estiver ativa.
 
 ### Acessibilidade (aprovada)
 
-- Contraste adequado, foco visível, alvos de toque de 48 dp e navegação por teclado.
+- Contraste adequado, foco visível, alvos de toque adequados e navegação por teclado.
 - Ampliação de texto até 200%.
+- Compatibilidade com leitores de tela, incluindo VoiceOver e TalkBack.
 - Validação final ainda deve ser feita em testes reais.
 
-## 14. Testes e qualidade
+## 16. Auditoria preliminar de LGPD e CDC
+
+A auditoria preliminar foi limitada à documentação existente, porque o repositório ainda não contém aplicativo, telas, dependências, site ou código. Não há base para declarar conformidade.
+
+### Requisitos futuros
+
+- Minimização de dados.
+- Inventário de dados, finalidades, bases legais e retenção.
+- Inventário de SDKs, analytics e rastreadores.
+- Consentimento para rastreadores não essenciais, quando aplicável.
+- Tratamento adequado de dados enviados a provedores de IA.
+- Processos de acesso, correção, exportação e eliminação de dados, quando cabíveis.
+- Proteção de credenciais e segredos.
+- Plano de resposta a incidentes.
+- Canal de privacidade.
+- Contratos com fornecedores e operadores.
+- Transparência sobre compartilhamento de dados.
+- Identificação empresarial e contatos exigíveis antes de eventual publicação pública.
+- Auditoria das licenças das dependências quando forem escolhidas.
+- Avaliação de transferências internacionais.
+
+### Dependências a validar antes da publicação
+
+- Validação jurídica das bases legais e obrigações aplicáveis.
+- Validação operacional dos contratos com fornecedores e provedores de IA.
+- Dados empresariais oficiais: não registrados aqui. Não inventar CNPJ, endereço, e-mail empresarial, contratos, certificações ou dados da empresa.
+
+Não declarar que esses requisitos foram implementados ou juridicamente validados.
+
+## 17. Testes e qualidade
 
 Quatro níveis de teste:
 
@@ -319,9 +453,9 @@ Quatro níveis de teste:
 3. Testes de segurança e permissões.
 4. Testes reais em celulares, tablets e computadores.
 
-A validação deve cobrir autenticação, RLS, CRUD, alcance de dados, anexos, notificações, relatórios, inteligência e recuperação de alterações.
+A validação deve cobrir autenticação, RLS, CRUD, alcance de dados, anexos, notificações, relatórios, inteligência, recuperação de alterações e os testes de interação da seção 8.
 
-## 15. Ambientes e publicação
+## 18. Ambientes e publicação
 
 - Desenvolvimento, ambiente de testes e produção, separados.
 - GitHub para código e Cloudflare Pages para hospedagem (gratuito durante o desenvolvimento).
@@ -330,7 +464,7 @@ A validação deve cobrir autenticação, RLS, CRUD, alcance de dados, anexos, n
 - Testes antes de cada publicação.
 - Possibilidade de reversão.
 
-## 16. Ordem oficial de desenvolvimento
+## 19. Ordem oficial de desenvolvimento
 
 *Válida somente quando a programação for autorizada.*
 
@@ -343,7 +477,7 @@ A validação deve cobrir autenticação, RLS, CRUD, alcance de dados, anexos, n
 
 Construção incremental obrigatória: concluir e testar cada etapa antes de avançar.
 
-## 17. Critérios de conclusão
+## 20. Critérios de conclusão
 
 O aplicativo só será considerado pronto quando:
 - Cadastro, login e recuperação funcionarem.
@@ -357,7 +491,7 @@ O aplicativo só será considerado pronto quando:
 - Testes em celulares e computadores forem aprovados.
 - Backup e restauração tiverem sido testados.
 
-## 18. Preferências de trabalho
+## 21. Preferências de trabalho
 
 - O usuário usa principalmente celular **Android**. Instruções e entregas devem ser claras e práticas.
 - Trabalhar de forma incremental, sem quebrar o que já funciona.
@@ -367,32 +501,49 @@ O aplicativo só será considerado pronto quando:
 - Apresentar uma decisão por vez e aguardar aprovação.
 - Não iniciar implementação, telas, componentes, tabelas ou funcionalidades sem autorização.
 
-## 19. Estado atual
+## 22. Estado atual
 
 ### Último commit confirmado
 
-- `590820ce2722b5e2e790e33f8f5ae01a80485c31`, na branch `main`, que corrigiu as classificações de aprovação. Este commit consolida o Pacote 9; o hash dele é informado na confirmação do chat.
+- `db92b4c4c6a97b1a20aa6a2098d51d8d525c6543`, na branch `main`, que consolidou o Pacote 9. Este commit documental é informado na confirmação do chat.
 
 ### Planejamento aprovado
 
 - **Nove pacotes de planejamento aprovados**, incluindo os ajustes acordados.
-- Pacote 9 (20/12/2026): hospedagem gratuita durante o desenvolvimento; arquitetura de IA independente de provedor, com Gemini como primeiro candidato a testes gratuitos; espaço inicial de 4 dp entre ícone e rótulo; diretrizes de diálogos, confirmações e exclusões; estados vazios explicativos e ações contextuais; animações de 150–200 ms.
+- Requisitos complementares de interação aprovados, com a regra de usar apenas os padrões que fizerem sentido para funcionalidades reais.
+- Arquitetura modular aprovada, com dados do Novo-Supertudo isolados em `novo_supertudo` e dados do Gestor de Visitas em `public`.
+- Auditoria preliminar de LGPD e CDC registrada como limitada à documentação.
 
 ### Pendências não fechadas
 
-1. Nome do domínio do Novo-Supertudo e Redirect URLs no Supabase (o momento de contratar o domínio já está definido: antes da publicação oficial).
+1. Nome do domínio do Novo-Supertudo e Redirect URLs no Supabase.
 2. Limites de custo de IA.
 3. Confirmação em teste do espaçamento de 4 dp entre ícone e rótulo.
-4. Texto integral das diretrizes de diálogos, confirmações e exclusões do Pacote 9, para conferência antes da implementação.
+4. Texto integral das diretrizes de diálogos, confirmações e exclusões do Pacote 9.
 5. Validação final de acessibilidade em testes reais.
+6. Escolha de framework e bibliotecas.
+7. Confirmação do papel da tabela "Organizações" frente à regra de não criar complexidade multiempresa.
+8. Correspondência final da numeração dos padrões de interação excluídos.
+9. Validações jurídicas e operacionais listadas na seção 16.
 
 ### Próximo passo
 
-Não há pesquisa de design aberta. A próxima etapa é definir o nome do domínio e os limites de custo, quando você quiser, antes de qualquer implementação autorizada.
+Não há pesquisa de design aberta. As próximas etapas dependem de decisões do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
-## 20. Checklist da próxima etapa
+### Histórico de alterações
+
+- 19/12/2026: criação do documento e registro das primeiras decisões de design e navegação.
+- 19/12/2026: consolidação do planejamento de identidade, tipografia, navegação, formulários e ações.
+- 20/12/2026: aprovação dos ícones (Material Symbols Outlined, opção B), tamanho e espessura, menu lateral recolhido, tablet e rótulo de 12 px.
+- 20/12/2026: consolidação do planejamento completo (pacotes 1 a 8) e correções de classificação.
+- 20/12/2026: Pacote 9 (hospedagem, IA, espaçamento, diálogos, estados vazios e animações).
+- 20/12/2026: atualização documental de arquitetura modular, padrões de interação e auditoria preliminar de LGPD e CDC.
+
+## 23. Checklist da próxima etapa
 
 - [ ] Definir o nome do domínio do Novo-Supertudo.
 - [ ] Definir os limites de custo de IA.
 - [ ] Conferir o texto integral do Pacote 9 para diálogos, confirmações e exclusões.
-- [ ] Aguardar autorização antes de qualquer implementação.
+- [ ] Confirmar o papel da tabela "Organizações".
+- [ ] Escolher framework e bibliotecas após inspeção e validação.
+- [ ] Aguardar autorização expressa antes de qualquer implementação.
