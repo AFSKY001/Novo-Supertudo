@@ -586,7 +586,7 @@ O aplicativo só será considerado pronto quando:
 ### Controle de estado
 
 - **Pesquisado:** referências de design da Apple HIG (consulta parcial, com as páginas em formato `.md`) e Material Design 3 (consulta incompleta, pois as páginas não foram verificáveis com a ferramenta usada); diagnóstico Supabase de 20/12/2026, registrado como histórico.
-- **Auditado parcialmente:** Painel, lançamentos operacionais (inventário inicial de tipos e indicadores), equipamentos/temperaturas e permissões/RLS do Super Tudo antigo, além dos achados já registrados sobre Rotina, avaliações, ranking, refrigeração e agregações por setor. O detalhamento adicional está na seção 29. Nenhum desses módulos foi declarado integralmente auditado. A existência de código ou de uma policy não comprova o funcionamento ponta a ponta.
+- **Auditado parcialmente:** Painel, lançamentos operacionais, equipamentos/temperaturas e permissões/RLS do Super Tudo antigo, além dos achados sobre Rotina, avaliações, ranking, refrigeração e agregações por setor. Os detalhes dos fluxos de lançamentos estão nas seções 29 e 30. Nenhum desses módulos foi declarado integralmente auditado. A existência de código ou de um teste isolado não comprova o funcionamento ponta a ponta.
 - **Aprovado:** o planejamento dos nove pacotes, a organização única, a arquitetura modular, a diretriz de evolução do Super Tudo antigo, a regra de identidade própria e a preservação da Rotina antiga (seção 25).
 - **Pendente:** as oito pendências abaixo e as pendências de classificação e auditoria das seções 24 a 26.
 - **Precisa de pesquisa:** limites e tipos de anexos; mecanismos de pendências persistentes e sincronização confiável; edição de ocorrências sem alterar a recorrência inteira; atribuição em lote mantendo execuções individuais; justificativas e dispensas autorizadas; indicadores para encarregados e gerentes; relatórios automáticos futuros.
@@ -618,7 +618,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Próximo passo
 
-A auditoria parcial do Painel e os novos achados de lançamentos e RLS estão registrados nas seções 27 e 29. Próxima etapa: aprofundar os fluxos de Perdas, Vencidos/Avariados, Recebimento de frios, Pedidos para compras e Movimentação, além de completar a matriz de acesso por pessoa/setor e rastrear avaliações e refrigeração ponta a ponta. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
+Os fluxos de Perdas, Vencidos/Avariados, Recebimento de frios, Pedidos para compras e Movimentação foram aprofundados parcialmente e registrados na seção 30. Próxima etapa: mapear campos e estados restantes, rastrear persistência e sincronização ponta a ponta, validar regras de troca e custos com cenários de teste e completar a matriz de acesso por pessoa/setor. Permanecem pendentes os fluxos completos de avaliações e refrigeração. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
 ### Histórico de decisões
 
@@ -902,3 +902,71 @@ Os testes e a documentação do sistema antigo identificam os seguintes tipos de
 - Nenhuma dessas conclusões autoriza implementação. A auditoria funcional completa permanece pendente.
 
 **Status:** levantamento parcial confirmado em código, testes e documentação. Não foram executados testes no Supabase antigo, não foi inspecionada a configuração ao vivo de permissões e não foram alterados arquivos ou dados do repositório antigo.
+
+
+## 30. Auditoria parcial aprofundada dos lançamentos (20/12/2026)
+
+**Fonte inspecionada:** `index.html` da branch `main` do repositório antigo, especialmente os fluxos `launchMonthlyLossHTML`, `launchFunctionSummary`, `newFrios`, `frResumo`, `rChRec`, `rPdc`, `pdcAddItem`, `pdcSend`, `pdcRecalc`, `pdcSaveAt`, `rMov`, `movImport`, `movCommitImport` e `movClassifyItem`. Código antigo permanece somente leitura.
+
+### 30.1 Perdas
+
+- O cálculo `pdiCalc` agrupa registros por mês e, opcionalmente, setor; soma valor total e quantidade, compara com mês anterior, agrega por motivo e produto e gera evolução mensal.
+- O painel analítico apresenta motivos, participação percentual no custo, Pareto, produtos com maior custo, comparação por setor e evolução por mês.
+- A tela específica também separa período e setor, e permite detalhar registros por motivo. A consulta de detalhe é limitada a 50 registros exibidos, com aviso quando há mais.
+- O campo de valor total é calculado pelo valor total informado (`vt`) e o modelo comum também contém quantidade e valor unitário. A fórmula e a validação de consistência entre quantidade, valor unitário e total precisam ser verificadas no formulário e nos testes antes de serem adotadas.
+- O resumo geral usa dados mensais e, quando aplicável, exibe custo estimado/registrado, unidades e quantidade de registros.
+- **Risco a validar:** os dados agregados dependem de valores corretos e da consistência de setor/motivo. Registros sem setor ou motivo podem ser agrupados como não informado/sem motivo, reduzindo a precisão da análise.
+- **Direção preliminar:** preservar análise financeira e operacional separadas por período, setor, motivo e produto; aprimorar validação dos valores, rastreabilidade e filtros; não somar custos com quantidades como se fossem a mesma unidade.
+
+### 30.2 Vencidos e avariados
+
+- Existem quatro fluxos distintos: vencidos com troca (`vtc`), vencidos sem troca (`vsc`), avariados com troca (`atc`) e avariados sem troca (`asc`).
+- O resumo analítico calcula unidades, custo total e número de ocorrências; separa por mês, setor e motivo; permite detalhar registros por motivo e lista produtos com maior custo, além de evolução mensal e distribuição por setor.
+- O custo é somado a partir do campo de valor total (`vt`); unidades a partir de `q`. O resumo não demonstra sozinho se a troca foi efetivamente concluída ou se houve crédito/abatimento confirmado pelo fornecedor.
+- O histórico de produto também possui teste para agrupar códigos repetidos entre vencidos e avariados e apontar registros sem código. É preciso evitar que essa consolidação esconda a natureza original do evento.
+- **Risco a validar:** distinguir valor bruto do produto, valor recuperado por troca/crédito e perda líquida. Não tratar “com troca” como recuperação financeira confirmada sem evidência do recebimento/compensação.
+- **Direção preliminar:** preservar os quatro tipos e a análise por setor/motivo/produto; aprimorar rastreamento do processo de troca (solicitada, aceita, coletada/devolvida, crédito ou reposição recebida, concluída/negada), sem presumir que esses estados já existam no sistema antigo.
+
+### 30.3 Recebimento de frios
+
+- O comando de novo recebimento cria uma ocorrência a partir de um modelo de conferência de recebimento de frios (`ensureChilledReceivingChecklist`). Se o modelo não for encontrado, o fluxo interrompe e informa que o checklist não foi localizado.
+- A ocorrência recebe data, hora, identificador, referência ao modelo, tipo de registro de recebimento e estado inicial de nova conferência. A conferência é realizada por meio da estrutura de execução de checklist existente no sistema antigo.
+- O histórico lista empresa/fornecedor, descrição, data e hora; permite abrir o recebimento para consulta/edição. O resumo atual compara apenas a quantidade de recebimentos registrados no mês atual com o mês anterior e a variação percentual.
+- **Limitação:** a métrica de quantidade de recebimentos não informa, por si só, volume de caixas/unidades, itens conferidos, divergências, temperatura, validade, lote, fornecedor com maior incidência ou tempo de conferência. Esses detalhes dependem do conteúdo do modelo e da execução, ainda não auditados integralmente.
+- **Direção preliminar:** preservar a conferência guiada e o histórico; aprimorar indicadores para refletir itens/quantidades, divergências e qualidade do recebimento, se os dados forem coletados e autorizados. Não substituir a conferência por um simples botão “recebido”.
+
+### 30.4 Pedidos para compras
+
+- O formulário permite selecionar o repositor solicitante, adicionar vários produtos, quantidade, unidade e observação opcional. Exige pelo menos um produto e um solicitante válido antes de salvar.
+- Cada pedido recebe número sequencial derivado da quantidade atual de pedidos, solicitante, autor, setor, data/hora, status inicial “Pendente” e lista de itens. Cada item guarda campos para situação de atendimento, quantidade comprada, motivo e comprador.
+- O comprador pode registrar por item situações de atendimento, quantidade comprada e motivo. O status geral é recalculado a partir dos itens, distinguindo pendente, em andamento, parcialmente atendido e atendido. O fluxo também cria uma conferência vinculada ao pedido.
+- Há ação para abrir a conferência associada e ação de encerramento do pedido. O encerramento é permitido ao autor, ao solicitante ou a perfil com acesso completo, conforme regra da interface observada.
+- A tela filtra os pedidos para o comprador ou para o solicitante/autor correspondente; o resumo apresenta pedidos registrados, produtos solicitados e pedidos em aberto.
+- **Riscos a validar:** o número sequencial calculado por quantidade atual pode não ser seguro diante de exclusões ou criação simultânea; validar geração de número no servidor. Também é necessário confirmar se o status “atendido” exige quantidades compradas e se o encerramento pode ocorrer com itens pendentes.
+- O fluxo local chama `save()` após inserir pedido e criar conferência; a confirmação efetiva e o rollback em falha precisam ser validados no caminho de sincronização, não apenas na interface.
+- **Direção preliminar:** preservar solicitação multi-item, vínculo entre solicitante e compras, atendimento por item e conferência; aprimorar estados, trilha de mudanças, prevenção de duplicidade, justificativa de atendimento parcial/negado e confirmação transacional.
+
+### 30.5 Movimentação
+
+- A tela importa arquivos CSV, XLSX e XLS. O mapeamento de colunas reconhece código, descrição, código de barras/EAN, embalagem, preço de venda, motivo e loja.
+- Linhas sem código são rejeitadas e reportadas; linhas válidas são classificadas em três filas: entrada de produto, alteração de preço ou motivo desconhecido para classificação posterior.
+- A importação gera assinatura estável para detectar listas já importadas e pergunta ao usuário antes de importar novamente.
+- Entradas e alterações de preço geram listas vinculadas ao fluxo de conferência. Linhas com motivo desconhecido permanecem em fila pendente para classificação manual. O histórico separa entrada de produtos e alteração de preço.
+- A confirmação de importação é seguida de criação dos registros e chamada de persistência. Se `save()` falhar, o código restaura snapshots de `movB` e `conf`, informa que nenhuma movimentação foi alterada e atualiza a tela. Isso é uma proteção local relevante; ainda falta verificar a transação no servidor e a recuperação após falha de rede.
+- A ação adicional de entrega de etiquetas usa formulário próprio e histórico relacionado. A regra de entrega e sua relação com alterações de preço precisa de rastreamento adicional.
+- **Riscos a validar:** duplicidade de importação, arquivo parcialmente inválido, colunas ausentes ou nomes diferentes, classificação incorreta de motivo, listas grandes, conflito entre usuários e rastreabilidade da origem/arquivo.
+- **Direção preliminar:** preservar importação, detecção de duplicidade, classificação pendente e conferência; aprimorar pré-visualização antes de confirmar, relatório de linhas aceitas/rejeitadas, validação de colunas e proteção contra repetição/conflito.
+
+### 30.6 Classificação preliminar consolidada
+
+| Processo | Preservar | Aprimorar / validar |
+|---|---|---|
+| Perdas | Custo, quantidade, motivo, setor, produto e evolução | Consistência dos valores, dados incompletos e impacto líquido |
+| Vencidos/avariados | Quatro categorias, histórico e análise por motivo/setor | Troca efetiva, crédito/reposição e perda líquida |
+| Recebimento de frios | Conferência guiada, histórico e vínculo com modelo | Itens, volumes, divergências, qualidade e tempo |
+| Pedidos para compras | Pedido multi-item, solicitante, atendimento por item e conferência | Numeração, concorrência, estados, encerramento e confirmação |
+| Movimentação | Importação, classificação, histórico e detecção de duplicidade | Prévia, validação, arquivo parcial, conflito e rastreabilidade |
+
+A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
+
+**Status:** aprofundamento parcial concluído com leitura de código e testes de contrato/execução disponíveis. Ainda faltam os esquemas completos dos formulários, todos os handlers de edição/exclusão, persistência remota e sincronização, cenários concorrentes e validação ponta a ponta. Nenhuma alteração foi feita no repositório antigo, código do Novo-Supertudo, banco, Supabase ou Cloudflare.
