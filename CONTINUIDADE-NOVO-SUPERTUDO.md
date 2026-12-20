@@ -75,7 +75,7 @@ A atualização documental está autorizada, assim como a leitura do repositóri
 
 Decisões aprovadas (Pacote 2):
 
-- Supabase compartilhado com o projeto do Gestor de Visitas. Não criar um terceiro projeto Supabase.
+- Projeto Supabase próprio do Novo-Supertudo, separado do Gestor de Visitas (decisão do usuário em 20/12/2026, com o Super Tudo antigo já removido; a conta fica com dois projetos). Projeto criado em 20/12/2026, região sa-east-1, com o mesmo padrão de região do Gestor. Os IDs de projeto não são registrados neste repositório público.
 - Dados e tabelas próprios do Novo-Supertudo, separados dos do Gestor de Visitas.
 - Esquema exclusivo `novo_supertudo`.
 - Os dados atuais do Gestor de Visitas permanecem em `public`.
@@ -103,7 +103,7 @@ Diagnóstico realizado em 20/12/2026. **Registro histórico: não declarar que e
 - Schema `novo_supertudo` ainda não criado no momento do diagnóstico.
 - Dados do Gestor de Visitas permanecem no schema `public`.
 - O Novo-Supertudo utilizará schema exclusivo `novo_supertudo`.
-- Não criar um terceiro projeto Supabase.
+- Projeto Supabase próprio do Novo-Supertudo, criado em 20/12/2026 (decisão do usuário, registrada na seção 2). Não usar o projeto do Gestor de Visitas para o Novo-Supertudo.
 - Não alterar tabelas, políticas, autenticação ou configurações globais do Gestor de Visitas sem autorização.
 
 ### Hospedagem e domínio (Pacote 9)
@@ -1971,4 +1971,4 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Autorização do usuário em 20/12/2026:** exportar os dados do projeto Supabase do Super Tudo antigo e, depois de baixado, apagá-lo.
 - **Backup:** exportado em 20/12/2026 com 29.620 linhas em 31 tabelas, mais a estrutura (funções, políticas, triggers e índices). Foi entregue ao usuário fora do repositório, porque contém dados pessoais e segredos. Não foi versionado aqui.
 - **Exclusão:** o usuário confirmou ter baixado o backup e apagou o projeto. Verificado em 20/12/2026: o único projeto Supabase restante é `gestor-de-visitas`.
-- **Pendência:** o Novo-Supertudo ainda não tem projeto nem schema criados. Antes de qualquer alteração no Supabase, é preciso decidir entre (a) schema `novo_supertudo` no projeto `gestor-de-visitas` ou (b) projeto separado, o que exige alterar a seção 2.
+- **Projeto do Novo-Supertudo criado em 20/12/2026:** projeto Supabase próprio, região sa-east-1, status ativo e saudável. O schema `novo_supertudo` ainda não foi criado. Antes de qualquer migração, é preciso apresentar o plano para aprovação.
