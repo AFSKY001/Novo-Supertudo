@@ -116,6 +116,7 @@ Diagnóstico realizado em 20/12/2026. **Registro histórico: não declarar que e
 ### Escolha de tecnologia
 
 - Framework e bibliotecas: **pendente**. A escolha depende de inspeção e validação antes da programação.
+- Stack proposta em documento de transferência (não aprovada): React, TypeScript, Vite, Supabase JS, React Router, TanStack Query, React Aria Components e CSS próprio com variáveis e módulos. Só será registrada como aprovada após confirmação expressa do usuário.
 
 ## 4. Arquitetura modular e organização única
 
@@ -366,7 +367,7 @@ O aplicativo terá cinco módulos principais.
 
 **Desemp.:** indicadores, resultados, produtividade, comparações, relatórios e análises por período, setor e outros filtros autorizados. Corresponde ao módulo "Desempenho" do Super Tudo antigo.
 
-**Gestão:** cadastros, setores, equipes, registros, processos administrativos e organização dos dados.
+**Gestão:** conforme a estrutura aprovada na seção 28: **Lançamentos** (temperaturas, perdas, vencidos, avariados, recebimento de frios, pedidos para compras e movimentação), **Rotina**, **Avaliações** e **Equipe**. Não acrescentar outros módulos ao menu Gestão sem aprovação.
 
 **Ajustes:** usuários, cargos, permissões, organização, configurações e preferências.
 
@@ -580,7 +581,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Último commit confirmado
 
-- `c0574df1b7db6eddfb879e50c973e266b9e26267`, na branch `main`, que consolidou as decisões de organização única e o planejamento de 20/12/2026.
+- `f7dd8f205aad4b2931b0ca4a9e0aae3fa4b9c1b1`, na branch `main`, último commit de documentação verificado antes da Etapa 1 (seção 35). Anterior de referência: `c0574df1b7db6eddfb879e50c973e266b9e26267`, que consolidou a organização única.
 - Este documento não pode registrar o próprio SHA, porque o hash só existe após o commit que o grava. O commit que atualiza esta versão é informado no relatório da entrega e pode ser consultado no histórico da `main`.
 
 ### Controle de estado
@@ -615,6 +616,8 @@ O aplicativo só será considerado pronto quando:
 11. Limites de tamanho e tipos de anexos.
 12. Nova verificação do diagnóstico Supabase antes de qualquer implementação.
 13. Escopo dos relatórios automáticos futuros.
+14. Confirmação ou rejeição da stack proposta no documento de transferência (seção 3). Não aprovada até decisão expressa.
+15. Auditoria pendente de Catálogo, Estoque, Bloco de Notas, duplicidades, importação de arquivos e exclusão/restauração (seção 35).
 
 ### Próximo passo
 
@@ -1249,3 +1252,42 @@ A classificação é preliminar e não autoriza retirar funções nem iniciar im
 **Limites da etapa:** arquivos e scripts foram inspecionados, não executados; nenhuma chamada foi feita ao Supabase de produção; não houve teste de sessão real, força bruta, revogação multiaparelho, cron, RLS com JWTs ou leitor de tela. Nenhum código, banco, Supabase, Cloudflare ou repositório antigo foi alterado. A auditoria geral permanece parcial.
 
 A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
+
+## 35. Etapa 1 — Recuperação do contexto (20/12/2026)
+
+Esta seção registra a Etapa 1 do documento de transferência: leitura do documento oficial, conferência dos commits, identificação do que já foi auditado e do que falta. Não repete auditorias concluídas.
+
+### 35.1 Commits verificados na `main`
+
+- `f7dd8f205aad4b2931b0ca4a9e0aae3fa4b9c1b1` (último), precedido por sete commits de documentação da conta `AFSKY001`: `481013b`, `8e53b54`, `5ae4de7`, `c83e302`, `e675134`, `e4d86f7` e `f7dd8f2`, todos alterando somente este arquivo.
+- `ed15853` (consolidação das decisões de organização única e da diretriz de evolução), anterior a essa sequência.
+- Verificado: as decisões aprovadas anteriores permanecem; as seções 27 a 34 estão presentes.
+
+### 35.2 Auditorias parciais já registradas
+
+- Seção 27: Painel e processos relacionados.
+- Seção 28: estrutura aprovada do menu Gestão.
+- Seções 29 e 30: lançamentos operacionais e permissões, incluindo perdas, vencidos, avariados, recebimento de frios, pedidos e movimentação.
+- Seção 31: sincronização, RLS, avaliações e recebimento.
+- Seção 32: equipe, avaliações internas, configurações e refrigeração.
+- Seção 33: Conferência colaborativa, rascunhos, notificações, evidências e relatórios.
+- Seção 34: autenticação, contas, equipamentos, histórico de configurações, cabeçalhos e cobertura dos testes.
+
+### 35.3 Ainda não auditado ou sem seção própria
+
+- **Catálogo e estoque:** cadastro de produtos, códigos, saldos, alterações de preço, duplicidades e importação de arquivos não têm seção de auditoria própria.
+- **Bloco de Notas:** citado no levantamento, sem auditoria.
+- **Hierarquia de setores:** citada no levantamento e nas seções 4 e 10, sem auditoria dedicada.
+- **Exclusão e restauração:** citadas como requisitos, sem levantamento completo do comportamento antigo.
+- **Testes:** a seção 34.6 cobre parcialmente a matriz. Não foram executados testes contra dados reais.
+- **Módulo Ajustes:** sem auditoria própria; há apenas cobertura dispersa nas seções 32 e 34.
+
+### 35.4 Limites desta etapa
+
+- Esta etapa foi de leitura e conferência documental. Nenhum código, teste, banco, Supabase, Cloudflare ou repositório antigo foi alterado ou executado.
+- A stack proposta no documento de transferência não foi registrada como aprovada (pendência 14).
+- A proposta de tablet "sidebar compacta" do documento de transferência não substitui a regra aprovada na seção 7 (menu lateral a partir de 600 dp; barra inferior abaixo disso).
+
+### 35.5 Próxima etapa
+
+Etapa 2 do documento de transferência (matriz de funcionalidades), iniciando pelos blocos ainda sem auditoria da seção 35.3. Depende de autorização do usuário.
