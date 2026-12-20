@@ -1291,3 +1291,60 @@ Esta seção registra a Etapa 1 do documento de transferência: leitura do docum
 ### 35.5 Próxima etapa
 
 Etapa 2 do documento de transferência (matriz de funcionalidades), iniciando pelos blocos ainda sem auditoria da seção 35.3. Depende de autorização do usuário.
+
+## 36. Etapa 2 — Auditoria parcial dos blocos pendentes (20/12/2026)
+
+**Fonte:** repositório antigo `AFSKY001/super-tudo`, commit `115b97b` (18/12/2026), lido em clone superficial, somente leitura. Nenhum arquivo foi alterado.
+
+**Limite de inspeção:** o `index.html` do antigo tem cerca de 1,15 MB e trechos ofuscados; a leitura é parcial. Os testes abaixo foram executados apenas localmente, sobre funções puras ou sintaxe. Não foram executados testes de navegador, de persistência, de Supabase nem em dados reais.
+
+### 36.1 Catálogo e Estoque
+
+- **Encontrado:** funções de catálogo no `index.html` (cerca de 58 ocorrências de "catalog" e 22 de "Estoque"), com agrupamento por código normalizado e histórico por módulo.
+- **Teste executado localmente:** `scripts/test-stock-catalog.mjs`, 9 cenários, todos aprovados.
+- **Comportamento verificado no teste:** quantidade e preço iguais a zero permanecem visíveis no histórico; código igual reúne um único produto; histórico de módulos diferentes é preservado; nome descritivo mais longo vira o nome exibido.
+- **Não verificado:** importação de arquivos, alteração de preços em fluxo real, tratamento de duplicidades pela interface e divergências de saldo.
+- **Classificação preliminar:** Preservar a regra de agrupamento por código e a preservação do histórico. Verificar antes de classificar importação e duplicidades.
+
+### 36.2 Bloco de Notas
+
+- **Encontrado:** `notes.js` (362 linhas), com permissões `l:notes`, `r:notes` e `m:notes`, abas, cores, marcadores, listas de verificação, rascunhos e sincronização por canal.
+- **Regras observadas:** só o autor pode editar as próprias notas, salvo quando a nota está compartilhada e o usuário tem permissão de moderação. Conteúdo HTML passa por lista branca de tags e atributos, e imagens só são aceitas em PNG base64 com tamanho limitado.
+- **Teste executado localmente:** `scripts/check-notes.mjs`, passou, com 113 verificações de contrato e fallback em execução isolada.
+- **Não verificado:** compartilhamento entre usuários reais, sincronização entre aparelhos e comportamento em falha de rede.
+- **Classificação preliminar:** Preservar as regras de autoria, compartilhamento e sanitização. Aprimorar a clareza das permissões de moderação para o usuário.
+
+### 36.3 Hierarquia de setores
+
+- **Encontrado:** núcleo puro `scripts/sector-hierarchy.mjs`, que migra o catálogo legado de setores sem duplicar nomes equivalentes e registra conflitos em aberto (`ambiguous-existing-name`).
+- **Teste executado localmente:** `scripts/check-sector-hierarchy.mjs`, todos aprovados. A pré-visualização está em `sector-hierarchy-preview.html`.
+- **Não verificado:** persistência (`test-sector-hierarchy-persistence.mjs` existe, mas não foi executado) e uso real pela interface.
+- **Classificação preliminar:** Preservar a migração sem duplicação e o registro de conflitos. A regra deve virar base compartilhada (seção 4).
+
+### 36.4 Exclusão, arquivamento e restauração
+
+- **Encontrado:** referências a `deleted_at` (cerca de 14 ocorrências), vocabulário de "arquivo" e "arquivado" (mais de 40 ocorrências somadas) e a lógica de sincronização que trata `server.deleted_at`.
+- **Não verificado:** o fluxo completo de exclusão, a lista de registros arquivados e a restauração por módulo. Não há inventário consolidado de quais entidades suportam restauração.
+- **Classificação preliminar:** Preservar o arquivamento onde existir. Acrescentar, somente após inventário, a restauração autorizada exigida na seção 13. Nenhuma retirada.
+
+### 36.5 Ajustes
+
+- **Encontrado:** apenas 3 menções a "Ajustes" no `index.html`. A configuração de Notas aparece em `ntSettingsHTML` com modo de distribuição, e o histórico de configurações foi registrado na seção 34.
+- **Não concluído:** o módulo Ajustes não tem inventário próprio. Permanece a pendência de auditoria, com leitura parcial.
+
+### 36.6 Testes executados nesta etapa
+
+| Verificação | Resultado |
+|---|---|
+| `scripts/test-stock-catalog.mjs` | 9 cenários aprovados |
+| `scripts/check-sector-hierarchy.mjs` | aprovado |
+| `scripts/check-notes.mjs` | 113 verificações aprovadas |
+
+Nenhum outro teste foi executado. Os comandos não acessaram Supabase, Cloudflare nem dados reais.
+
+### 36.7 Pendências desta etapa
+
+- Inventário de entidades com exclusão e restauração (módulo por módulo).
+- Auditoria de importação de arquivos e duplicidades no catálogo.
+- Auditoria do módulo Ajustes.
+- Execução de testes de persistência de setores e de sincronização, em ambiente controlado.
