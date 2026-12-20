@@ -133,3 +133,58 @@
     transition: none;
   }
 }
+
+/* Permissões por cargo */
+.permissao-modulo {
+  display: grid;
+  gap: var(--espaco-3);
+  margin: 0;
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-fundo);
+  border-radius: 8px;
+}
+
+.permissao-titulo {
+  font-weight: 600;
+  padding: 0 var(--espaco-1);
+}
+
+.permissao-acoes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco-2);
+}
+
+.permissao-caixa {
+  display: flex;
+  align-items: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-toque);
+  cursor: pointer;
+}
+
+.caixa-indicador {
+  width: 20px;
+  height: 20px;
+  flex: 0 0 20px;
+  border: 2px solid var(--cor-texto-suave);
+  border-radius: 4px;
+  background: var(--cor-superficie);
+  transition: background var(--transicao-rapida);
+}
+
+.permissao-caixa[data-selected] .caixa-indicador {
+  background: var(--cor-petroleo);
+  border-color: var(--cor-petroleo);
+}
+
+.permissao-caixa[data-focus-visible] .caixa-indicador {
+  outline: 3px solid var(--cor-foco);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .caixa-indicador {
+    transition: none;
+  }
+}

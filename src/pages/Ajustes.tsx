@@ -3,6 +3,7 @@ import { Button, Input, Label, TextField } from 'react-aria-components';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { useAuth } from '../auth/AuthContext';
 import { supabase } from '../lib/supabase';
+import { PermissoesCargos } from './PermissoesCargos';
 
 interface UsuarioLista {
   readonly id: string;
@@ -55,6 +56,7 @@ export function Ajustes() {
       </div>
 
       {podeGerenciar && <GerenciarUsuarios />}
+      {podeGerenciar && <PermissoesCargos />}
     </section>
   );
 }
