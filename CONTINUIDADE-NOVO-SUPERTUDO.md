@@ -617,7 +617,7 @@ O aplicativo só será considerado pronto quando:
 12. Nova verificação do diagnóstico Supabase antes de qualquer implementação.
 13. Escopo dos relatórios automáticos futuros.
 14. Confirmação ou rejeição da stack proposta no documento de transferência (seção 3). Não aprovada até decisão expressa.
-15. Auditoria pendente de Catálogo, Estoque, Bloco de Notas, duplicidades, importação de arquivos e exclusão/restauração (seção 35).
+15. Auditoria pendente de Catálogo (duplicidades e alteração de preços), Ajustes, Transformação de produtos (encontrada no histórico de versões do antigo, sem inventário) e inventário de restauração por módulo (seções 36 a 38).
 
 ### Próximo passo
 
@@ -1348,3 +1348,56 @@ Nenhum outro teste foi executado. Os comandos não acessaram Supabase, Cloudflar
 - Auditoria de importação de arquivos e duplicidades no catálogo.
 - Auditoria do módulo Ajustes.
 - Execução de testes de persistência de setores e de sincronização, em ambiente controlado.
+
+## 37. Exclusão, arquivamento e restauração — inventário preliminar (20/12/2026)
+
+**Fonte:** repositório antigo, commit `115b97b`, somente leitura. Leitura de `notes.js`, `index.html` e migrações. Nenhum teste de navegador ou de banco foi executado.
+
+### 37.1 Padrões encontrados
+
+| Padrão | Onde aparece | Comportamento observado |
+|---|---|---|
+| Arquivamento lógico de tipos | Rotina e avaliações, tela Tipos | Tipo com histórico é arquivado, não apagado. Tipos padrão não podem ser excluídos. Para voltar a usar, o tipo é restaurado em Tipos. |
+| Arquivamento de atividades pessoais | Migração do módulo antigo | Atividades pessoais e marcações foram retiradas da sincronização e arquivadas logicamente. |
+| Exclusão de setor com confirmação | Hierarquia de setores | Pede confirmação ("os registros históricos serão preservados") e bloqueia a exclusão enquanto houver atividades vinculadas. |
+| Restauração de configuração em falha local | Setores e checklists | Criar, renomear ou excluir setores restaura os dados anteriores quando o salvamento local falha. Não é restauração pelo usuário. |
+| Notas: arquivar, lixeira, restaurar e excluir | Bloco de Notas | Nota pode ser arquivada, movida para a lixeira (soft delete via `deleted_at`), restaurada ou excluída definitivamente. |
+
+### 37.2 Notas: regras observadas
+
+- Abas "Minhas", "Equipe", "Arquivadas" e "Lixeira", com filtros coerentes com `archived` e `deleted_at`.
+- Exclusão definitiva e esvaziamento da lixeira pedem confirmação pela caixa interna `stConfirm`.
+- **Remoção automática:** notas na lixeira há mais de 30 dias são apagadas definitivamente pela própria aplicação, na abertura da aba Lixeira e somente com conexão. A remoção depende de o usuário abrir a aba e de o aparelho estar online.
+- A remoção automática filtra por organização e autor. Ainda assim, é uma exclusão definitiva disparada pelo cliente, sem registro de auditoria identificado.
+
+### 37.3 Lacunas
+
+- Não há inventário consolidado de quais tabelas possuem `deleted_at` ou `archived`. Só foram encontradas nas migrações de Notas e de configurações (`app_config_history`).
+- Não há tela ou função geral de restauração por módulo, nem lixeira unificada para registros operacionais.
+- Lançamentos, Rotina e Conferência não mostram, nesta leitura, um mecanismo de recuperação de registros excluídos.
+
+### 37.4 Classificação preliminar
+
+- **Preservar:** arquivamento de tipos com histórico; confirmação antes de excluir; bloqueio de exclusão de setor com vínculos; lixeira de notas com restauração.
+- **Corrigir (a avaliar):** remoção automática das notas da lixeira feita pelo cliente. A proposta é mover essa regra para o servidor, com registro de auditoria, porque hoje depende de abrir a aba e estar online.
+- **Acrescentar (após inventário e aprovação):** restauração autorizada para registros operacionais excluídos, conforme a seção 13.
+
+## 38. Ajustes e importação de arquivos — inventário preliminar (20/12/2026)
+
+### 38.1 Ajustes
+
+- **Encontrado:** módulo de Ajustes com folhas de configuração "organizadas por assunto", busca rápida, identificação do perfil, diagnóstico do aparelho, histórico de configurações, agendamento de mudanças e configuração de distribuição de notificações. A seção 34 já registra histórico e agendamento.
+- **Evidência:** o histórico de versões do aplicativo registra padronização de cartões, busca e menus de Ajustes entre dezembro de 2026 e o diagnóstico do aparelho de 28/11/2026. Isso é registro de mudanças, não prova de funcionamento.
+- **Não verificado:** conteúdo completo de cada folha, permissões por folha e fluxos de gravação.
+- **Status:** Ajustes continua **parcialmente auditado**. Não declarar conclusão.
+
+### 38.2 Importação de arquivos
+
+- **Encontrado:** importação de perdas registrada como "mais segura" na versão 3.74.87. Há script de teste `scripts/test-csv-import.mjs`.
+- **Teste executado localmente:** `test-csv-import.mjs` passou. Cobre BOM, delimitadores, aspas escapadas, separadores entre aspas, campos com quebra de linha, CRLF e aspas malformadas.
+- **Não verificado:** importação de catálogo e de movimentações em dados reais, detecção de duplicidades e mensagens de rejeição ao usuário.
+
+### 38.3 Transformação de produtos
+
+- O histórico de versões registra "Restauração de Transformação de produtos" (3.74.52) e ícone da Transformação (3.74.53).
+- Esse recurso **não aparece no levantamento inicial da seção 24**. Deve ser inventariado antes de qualquer decisão sobre o módulo.
