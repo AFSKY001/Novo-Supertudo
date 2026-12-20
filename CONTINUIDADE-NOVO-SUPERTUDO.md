@@ -1,6 +1,6 @@
 # Novo-Supertudo — Continuidade do projeto
 
-Última atualização: 19/12/2026
+Última atualização: 20/12/2026
 
 ## 1. Objetivo deste arquivo
 
@@ -178,17 +178,18 @@ A navegação deve se adaptar ao espaço disponível. Ainda precisa ser estudada
   - No computador: campos curtos e diretamente relacionados podem ficar lado a lado; campos longos ocupam a largura inteira; descrições e observações têm espaço adequado.
   - Preservar sempre uma sequência lógica de leitura e preenchimento.
 
-### Sistema de ícones — opção B aprovada (aprovada em 19/12/2026)
+### Sistema de ícones (aprovado em 19/12/2026)
 
-- Ícones inativos: contornados (Outlined).
-- Ícones selecionados: preenchidos (Filled).
-- Rótulos de texto sempre visíveis.
+- Estilo e estados — **opção B aprovada**:
+  - Ícones inativos: contornados (Outlined).
+  - Ícones selecionados: preenchidos (Filled).
+  - Rótulos de texto sempre visíveis.
+- Família — **Material Symbols, estilo Outlined, aprovada em 20/12/2026**, com o eixo de preenchimento usado para o item selecionado.
+  - Motivos: família nativa do Android, usável também na web, e com eixos de peso e tamanho óptico para combinar com a Inter.
+  - Nível de evidência: convenção e documentação oficial do Google. Não há teste de usabilidade comparando esta família com outras para a navegação do Novo-Supertudo.
 - Uma única família visual, com consistência entre celular, tablet e computador.
 - Desenhos simples e reconhecíveis.
 - Evitar emojis como ícones funcionais.
-- Material Symbols é o candidato apresentado por oferecer família extensa e consistente. A família definitiva ainda não foi aprovada.
-
-Ainda precisam ser pesquisados: família definitiva, tamanho, espessura do traço, tamanho óptico, espaçamento entre ícone e rótulo, comportamento em cada dispositivo, estados de interação e acessibilidade.
 
 ### Demais pontos a validar
 
@@ -217,7 +218,7 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 
 ### Último commit confirmado
 
-- `d37307ec8197862870483221ae1e611df410c392`, na branch `main`.
+- `2bbefd787494c75a429d8bdf27a8d7722d49d2af`, na branch `main`.
 
 ### Concluído — decisões aprovadas
 - [x] Identidade visual: paleta Petróleo, jade e gelo; modos claro e escuro.
@@ -229,34 +230,34 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 - [x] Ações junto ao conteúdo.
 - [x] Rótulos permanentes nos formulários e uma coluna como padrão (opção C).
 - [x] Sistema de ícones: contornados quando inativos, preenchidos quando selecionados, com rótulos visíveis (opção B).
+- [x] Família de ícones: Material Symbols, estilo Outlined, com preenchimento no item selecionado.
 - [x] Arquitetura Supabase compartilhada com tabelas separadas e RLS por usuário.
 
-### Etapa atual — família de ícones
+### Etapa atual — tamanho e espessura dos ícones
 
-Pesquisar e definir a família definitiva de ícones, com fontes oficiais. Material Symbols é o candidato apresentado, mas ainda não aprovado. O usuário usa Android, o que torna relevante avaliar o Material Symbols como referência nativa; as diretrizes de SF Symbols são da Apple e precisam ser tratadas como referência de conceito, não como família a ser usada.
+Pesquisar e definir o tamanho dos ícones, a espessura do traço, o tamanho óptico e o espaçamento entre ícone e rótulo, para celular e computador. Usar as diretrizes oficiais do Material Design 3 e as da Apple, quando disponíveis.
 
 ### Próximas decisões pendentes
-1. Definir a família definitiva de ícones.
-2. Definir tamanho, espessura, tamanho óptico e espaçamento entre ícone e rótulo.
-3. Definir o comportamento dos ícones no celular e no computador, incluindo o menu lateral recolhido.
-4. Estudar a navegação e a adaptação para tablets.
-5. Definir painéis inferiores, diálogos e outras formas de interação.
-6. Definir estados vazios, carregamento, erro e confirmação.
-7. Definir animações e feedback visual.
-8. Acessibilidade e validação final da experiência.
+1. Definir tamanho, espessura, tamanho óptico e espaçamento entre ícone e rótulo.
+2. Definir o comportamento dos ícones no celular e no computador, incluindo o menu lateral recolhido.
+3. Estudar a navegação e a adaptação para tablets.
+4. Definir painéis inferiores, diálogos e outras formas de interação.
+5. Definir estados vazios, carregamento, erro e confirmação.
+6. Definir animações e feedback visual.
+7. Acessibilidade e validação final da experiência.
 
 Ainda não há implementação de telas ou funcionalidades registrada neste documento.
 
 ### Instrução para continuidade
 
-Retomar pela etapa atual: **família de ícones**.
+Retomar pela etapa atual: **tamanho e espessura dos ícones**.
 
 - Pesquisar primeiro as diretrizes da Apple, depois o Material Design 3 e fontes independentes.
 - Apresentar alternativas fundamentadas, explicar impactos em celular e computador e aguardar a aprovação do usuário.
 - Não avançar várias decisões de uma só vez.
 
 ### Checklist da etapa atual
-- [ ] Revisar diretrizes oficiais do Material Design 3 para ícones e do Material Symbols.
-- [ ] Comparar com outras famílias usadas em apps Android e em web responsiva.
+- [ ] Revisar as diretrizes de tamanho e espessura de ícones do Material Design 3.
+- [ ] Revisar as diretrizes da Apple aplicáveis a tamanho de ícones na barra de navegação.
 - [ ] Apresentar opções com evidências, limitações e referências.
 - [ ] Aguardar aprovação do usuário antes de fechar a decisão.
