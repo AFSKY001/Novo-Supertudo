@@ -586,7 +586,7 @@ O aplicativo só será considerado pronto quando:
 ### Controle de estado
 
 - **Pesquisado:** referências de design da Apple HIG (consulta parcial, com as páginas em formato `.md`) e Material Design 3 (consulta incompleta, pois as páginas não foram verificáveis com a ferramenta usada); diagnóstico Supabase de 20/12/2026, registrado como histórico.
-- **Auditado:** nada foi auditado integralmente. Há apenas o levantamento inicial informado no documento (seção 24), ainda não conferido em código, testes e documentação. Existência de código não comprova funcionamento.
+- **Auditado parcialmente:** Painel do Super Tudo antigo, com inspeção de código, testes e documentação em escopo parcial; Rotina, temperaturas, refrigeração, avaliações, ranking e agregações por setor também têm achados específicos registrados na seção 27. Nenhum desses módulos foi declarado integralmente auditado. A existência de código não comprova funcionamento completo.
 - **Aprovado:** o planejamento dos nove pacotes, a organização única, a arquitetura modular, a diretriz de evolução do Super Tudo antigo, a regra de identidade própria e a preservação da Rotina antiga (seção 25).
 - **Pendente:** as oito pendências abaixo e as pendências de classificação e auditoria das seções 24 a 26.
 - **Precisa de pesquisa:** limites e tipos de anexos; mecanismos de pendências persistentes e sincronização confiável; edição de ocorrências sem alterar a recorrência inteira; atribuição em lote mantendo execuções individuais; justificativas e dispensas autorizadas; indicadores para encarregados e gerentes; relatórios automáticos futuros.
@@ -618,7 +618,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Próximo passo
 
-A próxima etapa de documentação é a auditoria do módulo Painel do Super Tudo antigo, em modo somente leitura, seguida da classificação de cada recurso. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
+A auditoria parcial do Painel está registrada na seção 27. Próxima etapa: concluir o rastreamento dos lançamentos operacionais, das permissões efetivas de leitura/RLS e dos fluxos completos de avaliações e refrigeração, consolidando os achados em blocos. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
 ### Histórico de decisões
 
@@ -638,7 +638,7 @@ A próxima etapa de documentação é a auditoria do módulo Painel do Super Tud
 
 ## 23. Checklist da próxima etapa
 
-- [ ] Auditar o módulo Painel do Super Tudo antigo, em modo somente leitura, e classificar cada recurso.
+- [x] Realizar a primeira auditoria parcial do Painel e registrar achados confirmados; a auditoria integral e a classificação final de todos os recursos continuam pendentes.
 - [ ] Definir o nome do domínio do Novo-Supertudo.
 - [ ] Definir os limites de custo de IA para uso além dos testes.
 - [ ] Conferir o texto integral do Pacote 9 para diálogos, confirmações e exclusões.
@@ -770,3 +770,83 @@ O código `routine.js` e seus testes indicam, segundo o levantamento inicial:
 - **Gerente:** indicadores e resultados.
 - **Administrador:** usuários, cargos, setores e permissões.
 - Um único aplicativo, com acesso adaptado às permissões.
+
+
+## 27. Auditoria parcial do Painel e processos relacionados (20/12/2026)
+
+**Escopo e cautela:** os itens abaixo são achados de inspeção parcial do repositório antigo, não uma auditoria integral nem aprovação de implementação. O repositório antigo permanece somente para leitura. Não transportar sua interface ou arquitetura para o Novo-Supertudo.
+
+### 27.1 Painel: fontes e semântica dos indicadores
+
+- O progresso diário da Rotina usa ocorrências da Rotina e estados de conclusão.
+- Indicadores antigos de checklist consultam registros de execução em `S.runs` e respostas registradas. A existência de resposta não prova, por si só, que o procedimento foi concluído integralmente.
+- **Decisão confirmada pelo usuário em 20/12/2026:** a Rotina é a fonte principal de execução e desempenho. Checklist serve para criar e administrar modelos incorporados à Rotina; não é processo principal de indicadores nem item independente do menu Gestão.
+- Métricas antigas baseadas em `S.runs` devem ser reavaliadas e substituídas por ocorrências da Rotina quando representarem execução de atividades. Checklist poderá informar a configuração dos modelos, sem competir com a Rotina como fonte de desempenho.
+- O Painel antigo contém indicadores diários e mensais, progresso, alertas, procedimentos, avaliações, visão por setor, ocorrências, temperaturas e ranking. Essa composição é referência funcional, não layout obrigatório para a versão nova.
+
+### 27.2 Ranking e avaliações
+
+- O ranking antigo combina médias de avaliações e pontuação de checklists; quando só uma categoria está disponível, utiliza essa categoria. A média de avaliações é convertida por fator 2,5 antes da combinação.
+- Quantidades de avaliações e checklists são calculadas no código, mas não aparecem junto à pontuação exibida.
+- A média geral dá peso igual à pontuação final de cada pessoa, mesmo quando o número de registros varia.
+- Não transportar a fórmula sem validar escala, critérios, pesos, tamanho de amostra e equivalência entre avaliações internas e públicas.
+- Avaliação anônima e desempenho objetivo devem permanecer conceitos separados. Uma avaliação anônima não deve virar automaticamente nota individual de desempenho.
+- O fluxo público localizado valida token, validade do link e respostas obrigatórias em escala inteira de 1 a 4, e grava a resposta como anônima. Não foi confirmada a regra de uso único do link; isso permanece pendente de definição/verificação, não sendo possível afirmar que respostas repetidas são erro.
+- Referências: `avaliacao.html`, `supabase/functions/evaluation-public/index.ts`, `supabase/functions/evaluation-links/index.ts` e lógica do Painel no `index.html` do repositório antigo.
+
+### 27.3 Temperaturas e refrigeração
+
+- A situação da medição de temperatura compara o valor registrado com limites configurados no equipamento quando há equipamento correspondente.
+- Na ausência de equipamento correspondente, foram localizados limites padrão: congelados, ideal até −18 °C e tolerável até −12 °C; demais categorias, ideal até 5 °C e tolerável até 8 °C.
+- O alerta antigo do Painel considera medições dos últimos três dias classificadas como risco; medições classificadas como atenção não entram nesse alerta.
+- O cadastro e histórico de medições incluem equipamento, valor numérico, período e responsável, com consulta e ações de edição/exclusão identificadas. O fluxo completo de cadastro de equipamentos, categorias e limites ainda precisa ser rastreado.
+- Ordens de refrigeração incluem tipos preventiva, corretiva e emergencial; problemas predefinidos; diagnóstico, serviço executado, situação, técnico e custo. O alerta considera ordens cuja situação preenchida seja diferente de “Liberado para uso”.
+- Ainda não foi comprovado um fluxo completo de responsável pela resolução, prazo, validação de fechamento e acompanhamento. Não presumir que esses controles existam.
+- Referências: `index.html`, `docs/UI-DESIGN-SYSTEM.md` e `scripts/check-ui-standards.mjs` do repositório antigo.
+
+### 27.4 Ocorrências e agregações por setor
+
+- A agregação antiga reúne diferentes naturezas de registros, incluindo rupturas, vencidos, avariados, perdas e alterações de preço.
+- Somar naturezas distintas em uma unidade única pode ocultar diferenças de impacto operacional e financeiro.
+- Para o Novo-Supertudo, os indicadores devem distinguir a natureza do evento e, quando aplicável, apresentar quantidade, valor financeiro, setor, período e responsável autorizado. Esta é uma recomendação de planejamento, não uma tela aprovada.
+- O mapeamento completo de tipos, campos, fontes e fórmulas continua pendente.
+
+### 27.5 Alertas e níveis de acesso
+
+- Foram localizados alertas de temperatura, checklist, ordens de refrigeração e avaliações baixas.
+- A inspeção parcial não confirmou, para todos os alertas, responsável, prazo, origem detalhada, ação de resolução, acompanhamento e encerramento automático.
+- A documentação antiga indica experiência geral compartilhada para encarregado e conteúdo separado para funcionário. A matriz completa de leitura por cargo e por usuário não foi comprovada. Permissão de escrita não comprova permissão de leitura.
+- No Novo-Supertudo, o Painel e os detalhes devem respeitar o alcance de dados individual e por módulo, com autorização efetiva no banco/RLS. Não basta ocultar elementos na interface.
+
+### 27.6 Testes e qualidade do Painel antigo
+
+- `scripts/check-dashboard.mjs` verifica contratos estáticos, incluindo ordem padrão dos widgets e ausência de edição livre; não comprova sozinho cálculos corretos em cenários reais, autorização, atualização dos dados ou compreensão pelo usuário.
+- A evolução deve prever testes com dados conhecidos, filtros, permissões, registros corrigidos ou tardios, atualização, alertas, detalhamento, acessibilidade e responsividade.
+- Mensagens de progresso sem atividades previstas e de conclusão total devem permanecer claras e não punitivas.
+- Referências principais: [Painel antigo](https://github.com/AFSKY001/super-tudo/blob/main/index.html), [teste do Painel](https://github.com/AFSKY001/super-tudo/blob/main/scripts/check-dashboard.mjs), [Rotina](https://github.com/AFSKY001/super-tudo/blob/main/routine.js), [avaliação pública](https://github.com/AFSKY001/super-tudo/blob/main/supabase/functions/evaluation-public/index.ts).
+
+### 27.7 Direção de evolução — ainda não é design aprovado
+
+O Painel novo deve ser uma central de acompanhamento e decisão, não uma cópia da grade antiga. A proposta a validar é apresentar informação conforme a responsabilidade: execução e bloqueios para funcionário; acompanhamento de equipe e pendências para encarregado; tendências e situação dos setores para gerente; administração e controles para administrador. Cada indicador deverá explicar fonte, período, definição, atualização e acesso ao registro correspondente. Alertas relevantes devem ser explicáveis e acionáveis, sem execução automática pela IA.
+
+**Status da auditoria:** parcial. Permanecem pendentes a inspeção integral do Painel, o rastreamento completo dos formulários e fluxos, a matriz de leitura/RLS, os cálculos com cenários de teste e a classificação final Preservar/Aprimorar/Corrigir/Acrescentar/Retirar.
+
+## 28. Estrutura aprovada do menu Gestão (20/12/2026)
+
+O menu **Gestão** deverá conter somente:
+
+1. **Lançamentos**
+   - Temperaturas
+   - Perdas
+   - Vencidos
+   - Avariados
+   - Recebimento de frios
+   - Pedidos para compras
+   - Movimentação
+2. **Rotina**
+3. **Avaliações**
+4. **Equipe**
+
+- Não acrescentar outros módulos ao menu Gestão sem aprovação do usuário.
+- Checklist não será uma opção independente no menu Gestão. Sua administração deve estar relacionada à criação e manutenção dos modelos utilizados pela Rotina; o local exato dessa função ainda será definido.
+- Esta estrutura é requisito aprovado para o planejamento e não autoriza programação ou alteração de código.
