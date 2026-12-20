@@ -1793,3 +1793,125 @@ Com esta decisão, os destinos preliminares da seção 40 mudam assim:
 - **Equipamentos:** apoio de Temperaturas em Gestão > Lançamentos, a confirmar.
 
 Nenhuma funcionalidade foi removida.
+
+## 46. Auditoria do módulo Rotina (20/12/2026)
+
+**Escopo:** menu principal **Rotina** (execução e marcação) e **Gestão > Rotinas** (configuração de modelos e atribuições), conforme a seção 45. **Fonte:** `routine.js` (791 linhas), `index.html` e migrações, repositório antigo `115b97b`, leitura somente.
+
+### 46.1 Papéis e permissões
+
+- **Encontrado:** funções `routineRole`, `routinePermissions`, `canManageModels`, `canAssignModels`, `canSee` e `canMark`. Separam quem monta modelos, quem atribui, quem vê a equipe e quem marca a execução.
+- **Encontrado no banco:** 36 migrações relacionadas à Rotina, incluindo funções `can_read_routine_record`, `can_write_routine_record`, `guard_routine_occurrence_history` e `guard_routine_app_record_write`. Há regra hierárquica de visibilidade e restrição de escrita pessoal.
+- **Testado localmente:** os scripts de contrato passam nesta leitura, mas não há teste de permissão executado contra o banco real.
+
+### 46.2 Modelos e atribuições
+
+- **Encontrado:** criação, edição, duplicação, cópia de atividades, importação de checklist e atribuição de modelos a pessoas (`newModel`, `editModel`, `duplicateModel`, `copyActivities`, `importChecklist`, `assignChecklistModel`).
+- **Regra de atribuição:** atribuições são criadas, removidas e reatribuídas sem duplicar e sem apagar histórico. Modelos manuais não são alterados pela atribuição (`check-routine.mjs`, terceiro bloco, PASS).
+- **Encerramento de atribuição:** ao encerrar uma atribuição, as ocorrências pendentes são dispensadas, e o histórico permanece (migração `dismiss_pending_routine_occurrences_on_assignment_end`).
+
+### 46.3 Recorrência, calendário e progresso
+
+- **Encontrado:** recorrências por data, diária, semanal, mensal e por intervalo (`bindRecurrenceFields`, `syncRecurrenceFields`).
+- **Testado localmente:** `check-routine-calendar.mjs` passou com 24 cenários de regressão (calendário, recorrência e progresso).
+- **Testado localmente:** `check-routine.mjs` passou em três blocos: integração com a tela de modelos, núcleo de datas locais e migração de dias, e atribuições.
+
+### 46.4 Execução e marcação (menu principal)
+
+- **Encontrado:** `list`, `card`, `refreshTaskRow`, `openDetails`, `todaySummary`, `summaryForPeople` e `periodSummaryForPeople`.
+- **Fotos:** caminho próprio de armazenamento de fotos da Rotina, com validação de forma do caminho (`validate_routine_photo_path_shape`) e acesso restrito.
+- **Não confirmado em execução:** fluxo de marcação real, com fotos, horário limite e conclusão por funcionário.
+
+### 46.5 Indicadores
+
+- **Encontrado:** resumos de hoje e de período por pessoa, com execução, pendências, atrasos e dispensas.
+- **Regra da seção 6.3:** a Rotina é a fonte oficial de desempenho operacional. Os indicadores do Painel e de Desempenho devem consumir essa fonte.
+- **Não verificado:** se cada indicador representa o que diz medir. Precisa de auditoria com dados reais.
+
+### 46.6 Preservação e evolução (seção 25)
+
+| Capacidade | Classificação preliminar |
+|---|---|
+| Modelos reutilizáveis, atribuição individual, recorrências, histórico | Preservar |
+| Dispensa de pendências ao encerrar atribuição | Preservar |
+| Foto obrigatória, opcional ou dispensada | Preservar |
+| Pendências persistentes | Aprimorar (investigar) |
+| Edição de uma ocorrência sem alterar a recorrência inteira | Aprimorar (investigar; verificar se já existe) |
+| Atribuição em lote | Aprimorar (investigar) |
+| Justificativa e dispensa autorizada | Acrescentar se ausente (verificar) |
+
+### 46.7 Gestão > Rotinas
+
+- **Papel:** centro de configuração. Concentra criação e edição de modelos, cópia e importação, e atribuições. A execução fica no menu principal Rotina.
+- **Pendência:** confirmar quais telas de configuração vivem em Gestão > Rotinas e quais, se houver, continuam no menu principal.
+
+### 46.8 Limites
+
+- Nenhuma execução real de Rotina foi feita.
+- Não foram verificadas as regras de hierarquia com dados reais.
+- A classificação é preliminar.
+
+## 47. Auditoria do módulo Ajustes (20/12/2026)
+
+**Escopo:** menu principal **Ajustes**. **Fonte:** função `rConfig` e cartões de configuração em `index.html`, repositório antigo `115b97b`, leitura somente.
+
+### 47.1 Estrutura observada
+
+**Conta e aparelho**
+- Trocar senha.
+- Sair.
+- Aparência e acessibilidade (tema e movimento neste aparelho).
+- Sons e notificações (neste aparelho).
+- Diagnóstico do aparelho (rede, armazenamento e recursos locais).
+
+**Ajuda e suporte**
+- Ajuda.
+- Relatar problema.
+- Sincronizar relatórios de erros (envio de relatórios pendentes ao GitHub).
+- Histórico de atualizações.
+
+**Administração** (permissão `adm`)
+- Acessos e logins (gestão de usuários e permissões).
+- Distribuição de notificações (quem recebe cada aviso).
+- Histórico de configurações.
+- Mudanças programadas.
+
+### 47.2 Achados
+
+- **Encontrado:** a separação entre configurações do aparelho e configurações da organização está clara. Itens do aparelho não dependem de permissão administrativa.
+- **Ponto de atenção de privacidade:** "Sincronizar relatórios de erros" envia relatórios pendentes ao GitHub. Antes de manter esse recurso, é preciso confirmar quais dados vão nesses relatórios e se há consentimento e minimização, conforme a seção 16.
+- **Ponto de atenção:** "Relatar problema" e o envio de relatórios de erro precisam de classificação de dados pessoais.
+- **Testes locais:** `check-security-headers.mjs` e os testes de persistência de configuração foram inventariados na seção 34. Não foram executados nesta etapa.
+
+### 47.3 Classificação preliminar
+
+| Item | Classificação |
+|---|---|
+| Conta, sair, senha | Preservar |
+| Aparência, acessibilidade, sons, diagnóstico do aparelho | Preservar; Aprimorar (acessibilidade e movimento, seção 15) |
+| Ajuda, histórico de atualizações | Preservar |
+| Relatar problema e sincronização de erros | **Corrigir/avaliar** privacidade e destino dos dados (seção 16) |
+| Acessos e logins, distribuição de notificações | Preservar; reforçar regra do último administrador (seção 10) |
+| Histórico e mudanças programadas | Preservar (seção 34.4) |
+
+### 47.4 Lacunas
+
+- Ajustes ainda não tem inventário completo de permissões por cartão.
+- Não foram executados testes de Ajustes em navegador.
+- Recuperação de senha e revogação de sessão estão na seção 34 e precisam de teste real.
+
+## 48. Status após as auditorias de Rotina e Ajustes (20/12/2026)
+
+- **Rotina (seção 46):** auditoria funcional parcial, com testes locais aprovados e execução real pendente.
+- **Ajustes (seção 47):** auditoria parcial, com inventário de cartões concluído e permissões finas pendentes.
+- **Os cinco menus principais** têm auditoria parcial: Painel (seção 27), Rotina (seção 46), Conferência (seção 42), Gestão (seções 28 a 32, 36 a 41, 46.7) e Ajustes (seção 47).
+- **Nenhuma auditoria está concluída.**
+
+### 48.1 Decisões pendentes do usuário
+
+1. **Relatórios de erro:** manter a sincronização com GitHub como está, mudar para envio controlado ou retirar? Decisão de privacidade.
+2. **Gestão > Rotinas:** confirmar quais configurações ficam ali e quais ficam em Ajustes, se houver.
+
+### 48.2 Próximo bloco
+
+Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lançamentos (Movimentação, Recebimento de frios, Etiquetas, Pedido para compras, Vencidos e avariados, Perdas e Temperaturas), para fechar os itens da seção 40.
