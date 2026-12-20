@@ -618,7 +618,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Próximo passo
 
-A seção 31 consolida auditoria de sincronização/persistência, limites de RLS, avaliações públicas e recebimento de frios. Próxima etapa: fechar a matriz de permissões por tipo de registro e usuário, rastrear os lançamentos restantes e avaliações/refrigeração ponta a ponta, e converter todos os achados em requisitos priorizados por módulo. A auditoria do sistema antigo permanece parcial; não declarar conclusão integral. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
+A seção 32 consolida auditoria parcial de equipe/hierarquia, avaliações internas, configurações/histórico e ordem de serviço de refrigeração. Próxima etapa: concluir a matriz de acesso por módulo e usuário, rastrear anexos/notificações/conferência e demais fluxos restantes, revisar os testes e consolidar requisitos priorizados para cada módulo. A auditoria do sistema antigo permanece parcial; não declarar conclusão integral. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
 ### Histórico de decisões
 
@@ -1031,3 +1031,71 @@ A classificação é preliminar e não autoriza retirar funções nem iniciar im
 | Recebimento de frios | Modelo reservado recuperável, conferência e histórico | Indicadores superficiais; auditar modelo e qualidade/volume do recebimento |
 
 **Status:** bloco amplo de leitura de código, migrations, Edge Functions e scripts concluído parcialmente. Os testes foram inspecionados, mas não executados; não houve consulta nem alteração do banco, Supabase ou Cloudflare nesta etapa. Não foi alterado o repositório antigo nem o código do Novo-Supertudo. A auditoria geral permanece parcial.
+
+
+## 32. Auditoria parcial de equipe, avaliações internas, configurações e refrigeração (20/12/2026)
+
+**Fontes inspecionadas:** `index.html`, scripts de contrato/persistência de equipe e setores, migrations de sincronização de equipe, avatar privado, histórico de configurações e agendamentos, Edge Function `config-history`, além dos fluxos de avaliação interna. Código antigo somente leitura.
+
+### 32.1 Equipe, cargos e hierarquia
+
+- O cadastro antigo mantém funções/cargos em catálogo editável e permite adicionar, renomear e excluir funções. A renomeação propaga a nova designação aos registros de funcionários; a exclusão limpa a referência de cargo. Os testes isolados cobrem rollback quando `save()` falha e cancelamento da exclusão.
+- Setores usam IDs estáveis, nome e `parentId`, permitindo subsetores. A hierarquia pode ser criada, renomeada e excluída; não permite excluir setor principal com subsetores nem setor ainda referenciado por pessoas ou modelos da Rotina. A renomeação migra responsabilidades legadas para IDs estáveis. Testes cobrem sucesso, rollback e bloqueios de exclusão.
+- Uma pessoa pode ter múltiplas responsabilidades setoriais (`sectorIds`). O primeiro setor permanece sincronizado com campo legado para compatibilidade. Relatórios e filtros consideram múltiplos setores e caminho hierárquico; uma pessoa pode aparecer em mais de um setor, portanto comparações de pessoas por setor não são somas exclusivas de atividades.
+- O encarregado visualiza apenas pessoas vinculadas a ele por `lead` ou `owner_team_member_id`; no modo de liderança a interface restringe a tela à lista de pessoas, sem abas de cargos/setores. O cadastro de equipe do encarregado é limitado a repositores e não permite conceder privilégios de administrador, liderança ou permissões adicionais.
+- A migration antiga de sincronização também impõe validações no servidor para criação/edição de registros de equipe pelo encarregado, verificando vínculo, autoria, cargo e campos privilegiados. Isso é mais forte do que apenas esconder controles na interface.
+- **Limite:** `teamCanView` e `teamCanEdit` na interface antiga usam o mesmo predicado de escopo para o encarregado; não demonstram granularidade de leitura versus edição por campo. As regras reais da RPC/migrations precisam ser lidas junto com as permissões. O modelo do Novo-Supertudo já exige alcance individual e por módulo independente do CRUD, aplicado por RLS.
+- **Direção preliminar:** preservar hierarquia, múltiplos setores, IDs estáveis e vínculo explícito de liderança; aprimorar separação entre cargo, função, setor, liderança, permissão CRUD e alcance dos registros. Não copiar a limitação de uma pessoa a um único setor nem tornar liderança sinônimo de acesso geral.
+
+### 32.2 Avaliações internas e clima
+
+- Avaliação individual guarda pessoa avaliada, data, perguntas/respostas, observações e autoria local. A escala observada é de 1 a 4; o fluxo permite salvar com perguntas sem resposta após confirmação explícita.
+- Avaliação de responsável guarda setor, nome do responsável, data, perguntas/respostas e observações. Também permite salvar respostas incompletas após confirmação. O histórico apresenta média e detalhes; exclusão exige confirmação e gera tombstone.
+- Pesquisa de clima guarda setor, data, perguntas, respostas e observações. Perguntas podem vir de tipos predefinidos ou ser digitadas no formulário. O salvamento também permite respostas incompletas após confirmação.
+- O resumo de clima agrupa por setor e pergunta, calcula média e apresenta quantidade de pesquisas/respostas. O cálculo geral agrega cada resposta individual, e não a média simples de cada pesquisa. Isso dá maior peso às pesquisas com mais respostas; a regra deve ser explicitada e decidida no novo produto. O resumo não apresenta intervalo de confiança, distribuição das notas nem taxa de participação/quantidade de pessoas elegíveis.
+- O resumo de avaliações de responsáveis separa grupos de avaliadores e mostra quantidade de avaliações e respostas, evitando misturar diretamente subordinados e outros encarregados. O texto informa que respostas externas não identificam participantes, mas o fluxo interno tem autoria/registro operacional e não deve ser confundido com avaliação pública anônima.
+- O ranking individual antigo mistura avaliações individuais e pontuação de checklist. A tela mostra contagens de avaliação e checklist, mas a fórmula não garante amostra comparável; não transportar esse ranking como indicador de desempenho. A decisão aprovada permanece: desempenho objetivo vem da Rotina; opinião/avaliação fica separada; ranking só com critérios comparáveis e amostra transparente.
+- **Direção preliminar:** preservar avaliações individual, de responsável e clima, histórico e segmentação por grupo; aprimorar completude configurável, anonimato/privacidade conforme tipo, denominador, participação, distribuição, amostra, critérios e separação de opinião versus desempenho. Não presumir que todas as pesquisas devam exigir resposta completa nem que devam ser anônimas; são regras de produto a definir.
+
+### 32.3 Configurações, histórico e mudanças programadas
+
+- O menu antigo separa Conta, Preferências, Notificações, Ajuda, Administração e Sistema. Preferências de aparência/movimento são locais ao aparelho. Há gestão de acessos/logins, distribuição de notificações, diagnóstico, histórico de atualizações, relatórios de erros, histórico de configurações e mudanças programadas.
+- O histórico de configurações captura revisões de registros `cfg:*` por trigger no banco. A migration tenta reconstruir revisões anteriores a partir de snapshots do `audit_log`; quando não há snapshot, cria baseline da configuração atual. Portanto, o histórico anterior ao baseline não é necessariamente completo.
+- A tabela de histórico é imutável para usuários comuns (sem grants diretos a anon/authenticated; acesso via Edge Function). Guarda organização, módulo, registro, tipo, revisão, conteúdo, exclusão, datas efetiva/registro, autor e origem (`audit_backfill`, `baseline`, `live`).
+- Mudanças programadas guardam configuração futura, revisão-base, data efetiva, autor e estados pendente/aplicando/aplicada/conflito/cancelada. A configuração atual não muda até a data efetiva. Índice único impede mais de uma mudança pendente para o mesmo registro. A aplicação usa transação, bloqueio `FOR UPDATE SKIP LOCKED`, lote de até 50 e compara revisão-base; se houve alteração concorrente, marca conflito em vez de sobrescrever.
+- A Edge Function valida token de sessão, associação ativa à organização e papel. Admin/gerente podem consultar/criar/cancelar agendamentos e consultar histórico; qualquer membro ativo pode solicitar aplicação de itens vencidos. O acesso a tabelas é mediado por função com service role no backend, sem grants diretos ao cliente.
+- **Risco/limite:** o endpoint consulta histórico com limite de 200 e lista agendamentos com limite de 100, sem paginação visível no código inspecionado. CORS `*` não substitui autenticação; avaliar política de origem e proteção contra abuso. Não foi comprovada a execução do agendador no ambiente real, nem o estado das migrations aplicadas.
+- **Direção preliminar:** preservar histórico imutável, revisão-base, baseline explícito, agendamento, cancelamento e conflito; aprimorar paginação, explicação de histórico incompleto, autoria legível, escopo por usuário/módulo e testes do agendador. A necessidade de agendamento de qualquer configuração no novo produto deve ser avaliada por caso de uso, não copiada automaticamente.
+
+### 32.4 Foto de perfil e arquivos privados
+
+- O antigo oferece avatares empacotados, iniciais ou foto pessoal. A foto é centralizada em 128×128, convertida para WebP e comprimida até 100 KiB.
+- A migration define bucket privado `profile-avatars`, com MIME WebP e limite de 100 KiB. O caminho é determinístico por usuário (`<uid>/avatar.webp`); o usuário pode criar, substituir e remover apenas o próprio arquivo. Leitura própria é permitida e leitura de terceiros depende de `private.can_view_profile` (mesma regra de visibilidade do perfil).
+- A atualização da foto salva metadados no perfil e usa URL de objeto local para exibição; fotos antigas são removidas depois da troca quando possível. Falha na remoção antiga gera aviso no console, não falha a atualização já concluída.
+- **Direção:** preservar armazenamento privado, validação/conversão e escopo por usuário; ampliar para anexos de registros conforme requisito aprovado, sempre com acesso herdado do registro, validação de conteúdo/tamanho, política de retenção e auditoria.
+
+### 32.5 Refrigeração e ordem de serviço
+
+- O catálogo antigo possui tipo de manutenção (Preventiva, Corretiva, Emergencial), setor, equipamento, patrimônio, problema (não gela, gela pouco, não liga, vazamento, problema elétrico, ruído, excesso de gelo, outro), diagnóstico, serviço executado, situação (liberado, funcionamento parcial, aguardando peça, novo reparo, interditado), técnico e valor total da O.S.
+- O formulário genérico do lançamento permite edição e exclusão pelo histórico compartilhado; a exclusão exige confirmação e grava tombstone antes de persistir. O teste de ações de histórico confirma que cancelar não altera registros e confirmar remove somente o selecionado, com tombstone e persistência na ordem esperada.
+- Não foi encontrado fluxo completo de manutenção com estados de atribuição, prazo, aprovação de orçamento, peças, visitas, validação pós-reparo e fechamento técnico. Os campos do registro descrevem a ocorrência/serviço, mas não comprovam ciclo de vida operacional completo.
+- **Direção:** preservar tipos, equipamento/patrimônio, problema, diagnóstico, serviço, técnico, situação e custo; aprimorar ciclo de vida com responsável, prazo, peças, histórico de intervenções, indisponibilidade do equipamento, validação de retorno ao uso e custos/fornecedores, caso aprovados. Não tratar um registro com situação preenchida como ordem de serviço integralmente gerenciada.
+
+### 32.6 Testes observados e limites
+
+- `check-sector-hierarchy.mjs` valida contratos de UI, filtros, relatórios e responsabilidades múltiplas; `test-sector-hierarchy-persistence.mjs` cobre criação/renomeação/exclusão, rollback e bloqueios; `test-team-role-persistence.mjs` cobre CRUD de funções, rollback e cancelamento; `check-team-sector-list.mjs` valida agrupamento e escopo; `test-equipment-persistence.mjs` cobre CRUD e rollback de equipamentos; `check-launch-history-actions.mjs` cobre confirmação e tombstone.
+- Esses arquivos foram inspecionados, não executados nesta etapa. São testes estáticos ou harnesses isolados e não provam sincronização real, autorização no banco, uso em aparelhos ou experiência completa.
+- A busca por uma função dedicada de ordem de serviço não localizou `rOs`/formulário separado no código consultado; o tipo `os` aparece no catálogo de lançamentos genéricos. Isso limita a conclusão sobre o fluxo de manutenção.
+- **Status:** bloco amplo concluído parcialmente com código, migrations, Edge Function e scripts. Nenhum teste foi executado; nenhum dado real foi consultado; nenhuma alteração foi feita no repositório antigo, código do Novo-Supertudo, banco, Supabase ou Cloudflare. A auditoria geral permanece parcial.
+
+### 32.7 Classificação preliminar consolidada
+
+| Área | Preservar | Aprimorar / validar |
+|---|---|---|
+| Equipe | Hierarquia, múltiplos setores, IDs estáveis, liderança explícita | Alcance individual, CRUD por campo, cargo versus função |
+| Avaliações | Individual, responsável, clima, histórico e grupos | Completude, privacidade, participação, amostra e ponderação |
+| Configurações | Histórico imutável, baseline, agendamento e conflito | Paginação, completude histórica e execução agendada |
+| Perfil/arquivos | Avatares, armazenamento privado e acesso por perfil | Anexos privados ligados a registros, limites e retenção |
+| Refrigeração | Campos de manutenção e histórico genérico | Ciclo completo de OS, prazo, peças, validação e fechamento |
+
+A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
