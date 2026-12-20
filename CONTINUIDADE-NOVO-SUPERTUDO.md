@@ -618,7 +618,7 @@ O aplicativo só será considerado pronto quando:
 
 ### Próximo passo
 
-A seção 32 consolida auditoria parcial de equipe/hierarquia, avaliações internas, configurações/histórico e ordem de serviço de refrigeração. Próxima etapa: concluir a matriz de acesso por módulo e usuário, rastrear anexos/notificações/conferência e demais fluxos restantes, revisar os testes e consolidar requisitos priorizados para cada módulo. A auditoria do sistema antigo permanece parcial; não declarar conclusão integral. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
+A seção 33 consolida auditoria parcial da Conferência colaborativa, rascunhos locais, notificações/Web Push, anexos/evidências e exportação de Desempenho. Próxima etapa: fechar os fluxos de autenticação e administração de contas, revisar cadastros/equipamentos e histórico operacional restante, mapear testes automatizados e lacunas de cobertura, e consolidar a matriz funcional priorizada. A auditoria do sistema antigo permanece parcial; não declarar conclusão integral. As decisões dependem do usuário: nome do domínio, limites de custo, texto integral do Pacote 9 e escolha de tecnologia. A programação só começa após autorização expressa.
 
 ### Histórico de decisões
 
@@ -1097,5 +1097,78 @@ A classificação é preliminar e não autoriza retirar funções nem iniciar im
 | Configurações | Histórico imutável, baseline, agendamento e conflito | Paginação, completude histórica e execução agendada |
 | Perfil/arquivos | Avatares, armazenamento privado e acesso por perfil | Anexos privados ligados a registros, limites e retenção |
 | Refrigeração | Campos de manutenção e histórico genérico | Ciclo completo de OS, prazo, peças, validação e fechamento |
+
+A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
+
+
+## 33. Auditoria parcial de Conferência colaborativa, notificações, evidências e relatórios (20/12/2026)
+
+**Fontes inspecionadas:** `conference-collaboration.js`, `index.html`, migrations de Conferência, notificações, evidências e relatórios, Edge Functions `push-notifications` e `bug-reports`, módulos de lembretes e entrega Web Push, scripts de contrato/persistência/confiabilidade. Código antigo somente leitura; testes inspecionados, não executados.
+
+### 33.1 Conferência simultânea por produto
+
+- A colaboração reserva cada item individualmente no servidor; duas pessoas podem trabalhar na mesma lista em produtos diferentes. Uma reserva ativa bloqueia a segunda pessoa no mesmo item e identifica o responsável na interface.
+- Reserva usa lease padrão de 180 segundos, renovação periódica de 45 segundos e limite de 60–300 segundos na RPC. A reserva expirada precisa ser readquirida antes do salvamento; não deve sobrescrever reserva ativa de outra pessoa.
+- RPC de gravação verifica token privado, validade da reserva e existência do item; operação em lote usa bloqueio de linha e revalidação após obter o lock para reduzir corrida entre alterações simultâneas. Metadados registram quem conferiu.
+- Tokens de reserva foram movidos para schema privado; a tabela pública expõe somente metadados necessários para mostrar quem está trabalhando. Acesso de escrita é mediado por RPCs autenticadas.
+- Cliente usa identificadores estáveis de produto, reconcilia por ID quando a lista muda, atualiza via Realtime e protege edição de campos enquanto outro funcionário mantém a reserva.
+- A marcação offline não reserva item; informa falta de internet. Falha na RPC não cria uma reserva local falsa.
+- **Direção:** preservar reserva individual, identificação do colega, renovação, expiração, revalidação no servidor, mesclagem por ID e registro de autoria. Melhorar mensagens de estado, indicação clara de “em edição”, “reserva prestes a expirar”, “salvo”, “aguardando conexão” e “conflito”, com recuperação guiada e sem apagar o rascunho.
+
+### 33.2 Rascunhos locais e proteção contra perda
+
+- Rascunhos de Conferência são gravados em IndexedDB por organização, usuário, conferência e aba; transações solicitam durabilidade estrita quando o navegador suporta.
+- O cliente solicita armazenamento persistente do navegador quando disponível, grava operações pendentes e itens por ID, e recupera rascunhos após reabertura.
+- Se a sessão/aba anterior não puder ser identificada, o sistema só copia automaticamente um rascunho anterior quando existe exatamente um candidato para aquele usuário/organização/conferência. Se houver vários, não escolhe silenciosamente para evitar misturar trabalhos.
+- Logout aguarda a proteção do rascunho; se a gravação local falhar, cancela a saída para não perder marcações. O salvamento na nuvem permanece ação manual e usa identificador idempotente para repetição após resposta perdida.
+- O histórico de versão antigo documenta proteção para listas grandes (incluindo cenário de 130 produtos), pausas longas e recuperação local; rascunhos permanecem no aparelho, não são sincronizados automaticamente entre dispositivos.
+- **Limites e melhoria:** IndexedDB pode ser removido pelo navegador/sistema, armazenamento persistente pode ser negado e cópia local não equivale a backup em nuvem. Novo app deve mostrar estado real do rascunho, última gravação, aparelho de origem, aviso de armazenamento indisponível e opção segura de recuperar/exportar; avaliar autosave no servidor com rascunhos privados e versionados, sem confundir rascunho com registro oficial.
+- O fluxo antigo depende de operação manual de salvar na nuvem; avaliar salvamento automático em etapas ou botão único com confirmação inequívoca, sem alterar dados do servidor antes da validação.
+
+### 33.3 Notificações e Web Push
+
+- Notificações são individuais por usuário/organização, com chave única de deduplicação; assinaturas Web Push são privadas ao backend e únicas por usuário/endpoint.
+- A interface acompanha status Realtime, identifica conexão/conectando/reconectando/offline, tenta recuperar canal com intervalo limitado de 3 segundos, observa mudanças online/offline e retorno ao primeiro plano. Logout cancela retry e reinicia estado.
+- Histórico faz paginação de 500 registros por consulta; a limpeza geral grava um marco individual por usuário e apaga somente notificações até aquele horário, impedindo reaparecimento de notificações legadas no próximo carregamento.
+- Exclusão individual e geral só atualiza a interface depois de confirmação positiva do servidor; falha ou ausência de sessão não deve apagar cópias locais. Exclusões remotas via Realtime removem somente o item correspondente.
+- Notificações genéricas de sincronização foram suprimidas para evitar ruído. Falhas de envio para endpoints expirados (404/410) levam à remoção da assinatura; falhas transitórias são contabilizadas.
+- Lembrete automático de Conferência roda por cron no backend, usa fuso `America/Recife` como padrão, consulta listas anteriores à data atual e envia aos participantes resolvidos. A deduplicação é por conferência/data da lista/usuário, impedindo repetição do mesmo lembrete.
+- **Limites:** configuração de distribuição por função existe no endpoint, mas modo diferente de `all` retorna 409 e ainda não está disponível. O fluxo auditado de lembrete é específico de Conferência; não prova lembretes automáticos gerais de Rotina, validade, temperatura, pedidos ou tarefas. O cron foi inspecionado em migrations e código, não confirmado em execução no ambiente real.
+- **Direção:** preservar sincronização de notificações entre dispositivos, deduplicação, recuperação, limpeza por usuário e Web Push. Acrescentar preferências por categoria/urgência/horário e canal, agrupamento de avisos, resumo diário e distribuição por cargo somente após definir regras de negócio e garantir que avisos críticos não sejam silenciados. Permitir configurar lembretes da Rotina e pendências importantes, com limites para evitar excesso.
+
+### 33.4 Fotos, evidências e anexos
+
+- O bucket privado `rotinas-evidencias` aplica RLS por caminho, organização e permissão de leitura/escrita do registro de Rotina. O cliente verifica sessão e organização, envia JPEG, gera URL assinada de uma hora e permite remoção autorizada.
+- O bucket privado `profile-avatars` aceita WebP até 100 KiB; cada pessoa pode alterar/remover somente seu avatar, e leitura de outras pessoas depende da visibilidade do perfil.
+- O módulo de Notas oferece desenho inserido no conteúdo como imagem embutida, além de texto e checklist. Não é o mesmo que um repositório geral de anexos com metadados, tipos, versões e acesso herdado.
+- **Limite:** nas fontes inspecionadas, não foi identificado um fluxo geral de anexos para todos os registros. Isso não invalida o requisito já aprovado para fotos/PDFs/documentos privados vinculados a registros.
+- **Direção:** preservar evidências de Rotina e avatar privado; ampliar para anexos vinculados a comentários, registros e ocorrências, com validação de MIME e conteúdo real, tamanho/quantidade, nome seguro, antivírus/varredura quando viável, URLs temporárias, autorização por registro, retenção e trilha de acesso. Mostrar miniatura, progresso, falha, tentar novamente e remover conforme permissão. Não armazenar arquivos públicos nem confiar apenas em extensão do nome.
+
+### 33.5 Relatórios e exportação
+
+- O código antigo possui exportação de Desempenho em CSV com BOM UTF-8 e separador ponto e vírgula, incluindo indicadores do escopo, período atual/anterior, pessoas, setor, Rotina, avaliações e índice síntese.
+- A exportação aplica o escopo disponível: loja, setor, liderança ou pessoa; perfis sem acesso amplo não podem escolher escopos superiores.
+- XLS/XLSX/CSV são usados como formatos de importação em alguns fluxos, incluindo movimentação/conferência; isso não comprova exportação XLSX.
+- Não foi localizado uso de biblioteca/geração PDF no `index.html` inspecionado. A exportação identificada de Desempenho é CSV; PDF e Excel não foram comprovados nesse fluxo.
+- **Inconsistência importante:** o CSV antigo ainda exporta “Checklists completos” e inclui média de avaliações e índice síntese. Para o Novo-Supertudo, a decisão aprovada é que execução e desempenho operacional sejam baseados na Rotina; Checklist serve para administrar modelos incorporados à Rotina. Avaliação/opinião deve ficar separada do desempenho objetivo, e ranking só deve existir com critérios comparáveis e amostra suficiente.
+- **Direção:** preservar CSV e escopo por permissão, mas reconstruir exportações com a mesma fonte e filtros da tela. Acrescentar PDF e XLSX com cabeçalho, período, filtros, data/hora, definições, denominadores, unidades, amostras, notas de dados incompletos e identificação do nível de acesso. Exportação não pode incluir dados fora do alcance individual/módulo.
+
+### 33.6 Diagnóstico de falhas
+
+- O fluxo de relatório de bugs exige sessão autenticada e vínculo ativo à organização; limita frequência a oito relatórios por usuário em dez minutos, agrupa erros por fingerprint, conta ocorrências e filtra tokens, chaves, JWTs, e-mails e parâmetros sensíveis antes de enviar ao GitHub.
+- O banco de relatórios técnicos não concede acesso direto a usuários comuns; operações são mediadas pela Edge Function. Administração pode reprocessar até 20 relatórios pendentes/fracassados por chamada.
+- **Direção:** preservar coleta consentida e minimizada; no novo app, oferecer diagnóstico legível, código de erro, opção de copiar detalhes e envio voluntário, sem incluir dados operacionais ou pessoais. A equipe de gestão deve acompanhar erros por módulo, versão, frequência e impacto sem ver conteúdo sensível desnecessário.
+
+### 33.7 Classificação preliminar consolidada
+
+| Área | Preservar | Aprimorar / acrescentar |
+|---|---|---|
+| Conferência | Reserva individual, autoria, sincronização, mesclagem e idempotência | Estados visíveis, recuperação guiada e proteção de rascunho entre dispositivos |
+| Notificações | Realtime, Web Push, deduplicação, histórico paginado e recuperação | Preferências por categoria, horários e lembretes da Rotina |
+| Evidências | Storage privado e RLS por registro de Rotina | Anexos gerais, progresso, validação, retenção e auditoria |
+| Relatórios | CSV, escopo e filtros por permissão | PDF/XLSX, definições e alinhamento total com a Rotina |
+| Diagnóstico | Consentimento, sanitização e agrupamento de erros | Painel de saúde por módulo e retorno compreensível ao usuário |
+
+**Limites da etapa:** scripts e migrations foram lidos, não executados; não houve teste real de dois aparelhos, Push, cron, navegador offline ou permissões com JWTs. Não foi consultado o estado atual do banco nem a configuração de produção. Nenhum código, banco, Supabase, Cloudflare ou repositório antigo foi alterado. A auditoria geral permanece parcial.
 
 A classificação é preliminar e não autoriza retirar funções nem iniciar implementação.
