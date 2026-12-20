@@ -2006,3 +2006,13 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - Desativar o cadastro público no Supabase (Authentication > Sign In / Providers > Email, opção de permitir novos cadastros). Esta configuração não pode ser feita pelas ferramentas de banco.
 - Redefinição de senha pelo administrador e recuperação por e-mail, que dependem de um serviço de e-mail próprio.
 - Aplicação do alcance dos dados, que será feita junto com os módulos que têm dados.
+
+## 54. Permissões por cargo em Ajustes (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** preparar a configuração de permissões por cargo nos Ajustes.
+
+- **Tela:** Ajustes > Permissões por cargo, visível para Administradores e para o Master. Permite marcar Criar, Ler, Editar e Excluir por módulo e escolher o alcance dos dados.
+- **Proteção:** o cargo Administrador não pode perder a permissão de Editar em Ajustes, para não trancar o sistema. O Master sempre tem acesso total no banco.
+- **Alcance:** a escolha é gravada, mas o alcance por setor e por responsável só passa a valer junto com cada módulo.
+- **Exceções individuais por usuário:** ainda não têm tela; a estrutura já existe no banco.
+- **Validação:** build concluído na Cloudflare Pages. Teste de uso real feito pelo usuário com o cargo Encarregado já criado.
