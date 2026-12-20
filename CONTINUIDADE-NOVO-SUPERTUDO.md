@@ -6,14 +6,22 @@
 
 Este documento registra as decisões aprovadas para o Novo-Supertudo e orienta a continuidade do design e do desenvolvimento. Deve ser consultado e atualizado a cada etapa relevante, evitando decisões contraditórias ou perda de contexto.
 
-## 2. Repositório e limites do projeto
+## 2. Repositório, dados e limites do projeto
 
 - Repositório: https://github.com/AFSKY001/Novo-Supertudo
-- Branch principal conhecida: `main`.
-- O repositório é separado do Super Tudo antigo e do Gestor de Visitas.
+- Branch principal: `main`. Após cada etapa, fazer commit na `main` e confirmar no GitHub que o commit chegou lá, informando o hash completo.
+- O Novo-Supertudo é um projeto independente do Super Tudo antigo.
 - Não alterar os outros repositórios nem seus dados sem autorização explícita.
+- Supabase: o Novo-Supertudo usa o mesmo projeto Supabase do Gestor de Visitas, sem criar um terceiro projeto. Os IDs do projeto não são registrados neste arquivo, porque o repositório é público.
+- Cada aplicativo terá suas próprias tabelas. Não compartilhar registros operacionais entre os dois aplicativos.
+- Aplicar RLS nas tabelas, com isolamento por usuário via `auth.uid()`.
+- Não modificar dados do Gestor de Visitas nem migrar dados sem autorização.
+- Não alterar configurações globais de autenticação sem avaliar o impacto nos dois aplicativos.
+- Nunca colocar a chave `service_role` ou secret key no frontend.
+- O Super Tudo antigo tem projeto Supabase próprio e não deve sofrer alterações.
+- O domínio do Novo-Supertudo ainda não foi definido. Depois da definição, será preciso configurar os Redirect URLs permitidos no Supabase.
 - Não fazer alterações no Supabase até que a etapa correspondente seja planejada e aprovada.
-- Não usar CircleCI nem Snyk.
+- Não usar CircleCI nem Snyk. Preferir economizar execuções do GitHub Actions e não criar pipelines desnecessários.
 - Não alterar o código do aplicativo nesta etapa de planejamento: sem telas, funcionalidades ou configurações novas até autorização expressa.
 - Não afirmar que uma alteração foi publicada ou testada sem confirmação real.
 
@@ -27,9 +35,9 @@ A partir de 19/12/2026, todas as decisões de design e experiência do Novo-Supe
    - https://developer.apple.com/design/human-interface-guidelines/
 2. **Google — referência complementar:** Material Design 3. Considerar componentes, padrões de interação, acessibilidade e layouts adaptáveis.
    - https://m3.material.io/
-3. **Pesquisa independente:** Nielsen Norman Group, Baymard Institute, estudos acadêmicos e testes de usabilidade relevantes.
+3. **Pesquisa independente:** Nielsen Norman Group, Baymard Institute, estudos acadêmicos e testes reais de usabilidade.
 
-As referências devem ser adaptadas ao contexto do Novo-Supertudo. Não copiar literalmente a interface da Apple ou do Google.
+As referências devem ser adaptadas ao contexto do supermercado e às tarefas reais dos usuários. Não copiar literalmente a interface da Apple ou do Google.
 
 ### Processo para cada decisão
 
@@ -54,7 +62,7 @@ A meta é construir um produto profissional, consistente e fácil de usar — n�
 | Secundária | Petróleo | `#183B43` |
 | Destaque | Jade | `#18A999` |
 
-A proporção 60–30–10 pode ser usada como guia inicial, não como regra rígida. Cores semânticas de status e variações de luminosidade podem ser usadas quando necessárias para compreensão e acessibilidade.
+A proporção 60–30–10 serve como referência, não como regra rígida. Podem ser usadas variações de luminosidade e cores semânticas para estados, erros, alertas e confirmações.
 
 ### Aparência
 
@@ -63,11 +71,17 @@ A proporção 60–30–10 pode ser usada como guia inicial, não como regra rí
 - O modo escuro não deve depender de preto absoluto; preservar contraste, hierarquia e conforto visual.
 - Definir tokens e estados de cor de forma consistente quando a implementação começar.
 
+### Personalidade visual
+
+O aplicativo deve transmitir profissionalismo, elegância, organização, discrição, modernidade e eficiência.
+
+Evitar: aparência genérica de aplicativos criados por IA, excesso de azul e gradientes, cartões desnecessários, sombras exageradas, elementos decorativos sem função, ícones aleatórios e interfaces visualmente carregadas.
+
 ### Tipografia
 
 - Escolha aprovada: **opção C — compacta e funcional**.
 - Família tipográfica aprovada: **Inter**.
-- Priorizar leitura rápida, legibilidade e aproveitamento eficiente do espaço.
+- Motivos: feita para interfaces digitais, boa legibilidade em telas, variedade de pesos, boa apresentação de números e consistência entre plataformas.
 
 #### Escala tipográfica (aprovada)
 
@@ -79,16 +93,18 @@ A proporção 60–30–10 pode ser usada como guia inicial, não como regra rí
 | Informações auxiliares | 12 px |
 
 - Pesos: Regular 400, Medium 500 e Semibold 600.
-- Escala compacta e funcional.
+- Evitar excesso de variações tipográficas.
+- Esses valores são pontos de partida e poderão ser ajustados conforme os testes.
 
 #### Espaçamento tipográfico (aprovado)
 
 - Abordagem adaptativa baseada nas recomendações da Apple HIG e do Material Design 3.
 - Títulos: aproximadamente 1,2× a fonte.
 - Textos comuns: aproximadamente 1,5×.
-- Listas compactas, sem prejudicar a leitura.
-- Observações longas com espaçamento confortável.
-- Prever ampliação de texto de até 200%, sem cortes ou sobreposições.
+- Listas curtas: espaçamento compacto, preservando legibilidade.
+- Observações longas: espaçamento confortável.
+- Formulários: espaçamento suficiente para leitura e interação.
+- Prever ampliação de texto de até 200%, sem cortes, sobreposições ou perda de funcionalidades.
 
 ## 5. Estrutura de navegação aprovada
 
@@ -102,15 +118,22 @@ Barra de navegação inferior com cinco itens, nesta ordem:
 4. Gestão
 5. Ajustes
 
-### Computador
+Ícones e nomes devem permanecer visíveis.
 
-Menu lateral expansível, com ícones e nomes dos destinos. Deve poder ser recolhido para liberar espaço.
+### Computador — opção A aprovada
+
+Menu lateral expansível:
+
+- Ícones acompanhados de nomes.
+- Pode ser recolhido e expandido.
+- Recolhido, libera espaço para o conteúdo.
+- Expandido, facilita a identificação das áreas.
+
+Ponto em aberto: como fica o menu recolhido, se os nomes permanecem visíveis ou só os ícones. Essa definição ainda precisa ser feita.
 
 ### Tablet
 
-Adaptação conforme o espaço disponível. Ainda precisa ser detalhada.
-
-O padrão visual deve seguir a direção profissional e discreta definida para o projeto, com atenção especial às diretrizes da Apple e adaptação responsiva para web.
+A navegação deve se adaptar ao espaço disponível. Ainda precisa ser estudada e validada.
 
 ## 6. Conteúdo inicial das telas
 
@@ -123,16 +146,17 @@ O padrão visual deve seguir a direção profissional e discreta definida para o
 
 ### Organização do conteúdo — padrão híbrido (aprovado em 19/12/2026)
 
-- Listas como padrão para tarefas, registros, históricos, informações operacionais e comparações.
-- Cartões para agrupar informações relacionadas, apresentar resumos e indicadores quando houver justificativa.
-- Não utilizar cartões apenas por estética.
+- Listas como padrão para tarefas, registros, históricos, informações operacionais, comparações e listagens de dados.
+- Cartões para agrupar informações relacionadas, apresentar indicadores, exibir resumos e destacar informações importantes, quando realmente ajudarem.
+- Não criar cartões apenas por estética.
 - Cada componente deve ter uma função clara.
 
-### Quantidade de informação — essencial primeiro (aprovado em 19/12/2026)
+### Hierarquia das informações — essencial primeiro (aprovado em 19/12/2026)
 
 - Mostrar primeiro as informações mais importantes para a tarefa.
-- Informações complementares podem aparecer em detalhes, expansões ou seções secundárias.
-- Não esconder informações essenciais nem ações necessárias.
+- Evitar excesso de conteúdo simultâneo.
+- Informações complementares em detalhes, expansões ou seções secundárias.
+- Não esconder ações importantes nem informações essenciais.
 
 ### Posicionamento das ações — junto ao conteúdo (aprovado em 19/12/2026)
 
@@ -141,19 +165,30 @@ O padrão visual deve seguir a direção profissional e discreta definida para o
 - Salvar e confirmar próximos ao formulário ou tarefa.
 - Excluir e cancelar visualmente diferenciados das ações principais.
 - Ações secundárias podem ficar agrupadas em menus quando isso não prejudicar sua descoberta.
-- Ações fixas na parte inferior podem ser usadas excepcionalmente em formulários longos ou fluxos que justifiquem.
-- Não utilizar botões flutuantes indiscriminadamente.
+- Botões fixos inferiores podem ser usados em situações justificadas, especialmente em formulários longos.
+- Evitar botões flutuantes indiscriminadamente.
 
-### Formulários — rótulos e colunas (aprovados em 19/12/2026)
+### Formulários (aprovados em 19/12/2026)
 
-- Rótulos permanentes acima dos campos.
-- Nunca depender exclusivamente de placeholders.
-- Placeholders devem servir apenas como exemplos ou orientações.
-- Erros devem aparecer próximos ao campo correspondente.
-- Mensagens de erro devem explicar como corrigir.
+- Rótulos permanentes acima dos campos. Placeholders não substituem rótulos e servem apenas como exemplos ou orientações.
+- Erros próximos ao campo correspondente, com mensagens que expliquem como corrigir.
 - Evitar validações que interrompam desnecessariamente a digitação.
-- Campos em uma coluna como padrão.
-- Exceções justificadas para campos curtos e relacionados.
+- Organização dos campos: **opção C aprovada** — uma coluna como padrão, com exceções justificadas.
+  - No celular: preferir uma coluna.
+  - No computador: campos curtos e diretamente relacionados podem ficar lado a lado; campos longos ocupam a largura inteira; descrições e observações têm espaço adequado.
+  - Preservar sempre uma sequência lógica de leitura e preenchimento.
+
+### Sistema de ícones — opção B aprovada (aprovada em 19/12/2026)
+
+- Ícones inativos: contornados (Outlined).
+- Ícones selecionados: preenchidos (Filled).
+- Rótulos de texto sempre visíveis.
+- Uma única família visual, com consistência entre celular, tablet e computador.
+- Desenhos simples e reconhecíveis.
+- Evitar emojis como ícones funcionais.
+- Material Symbols é o candidato apresentado por oferecer família extensa e consistente. A família definitiva ainda não foi aprovada.
+
+Ainda precisam ser pesquisados: família definitiva, tamanho, espessura do traço, tamanho óptico, espaçamento entre ícone e rótulo, comportamento em cada dispositivo, estados de interação e acessibilidade.
 
 ### Demais pontos a validar
 
@@ -167,57 +202,61 @@ Não considerar uma solução aprovada apenas por parecer bonita. A recomendaç�
 
 ## 8. Preferências de trabalho e segurança
 
+- O usuário utiliza principalmente celular **Android**. Instruções e entregas devem ser claras e práticas para esse uso.
 - Trabalhar de forma incremental, sem quebrar o que já estiver funcionando.
 - Priorizar experiência mobile, mantendo excelente experiência no computador.
-- O usuário utiliza principalmente celular e pode não conseguir testar em ambientes de prévia; explicar claramente o que foi alterado e como validar.
-- Interface profissional, elegante, discreta e sem aparência genérica de aplicativo criado por IA.
+- O usuário pode não conseguir testar em ambientes de prévia; explicar claramente o que foi alterado e como validar.
 - Atenção especial à acessibilidade, contraste, áreas de toque e desempenho.
 - Não inventar resultados de testes nem afirmar que algo foi publicado sem confirmação real.
 - Registrar em cada atualização: concluído, próxima etapa, decisões pendentes e checklist de validação.
+- Não avançar várias decisões de uma vez. Apresentar uma decisão por vez e aguardar aprovação.
 - Não iniciar funcionalidades, dados de exemplo ou mudanças de infraestrutura sem autorização.
+- Não começar a implementação antes de concluir o planejamento autorizado.
 
 ## 9. Estado atual e próximo passo
 
-### Concluído — decisões aprovadas
-- [x] Paleta Petróleo, jade e gelo.
-- [x] Modos claro e escuro.
-- [x] Tipografia compacta e funcional, com família Inter.
-- [x] Escala tipográfica: títulos de página ~24 px, títulos de seção 18 px, conteúdo 14–16 px, auxiliares 12 px; pesos 400, 500 e 600.
-- [x] Espaçamento tipográfico adaptativo (títulos ~1,2×, textos comuns ~1,5×) e prevista ampliação de texto até 200%.
-- [x] Navegação inferior no celular com Painel, Rotina, Desemp., Gestão e Ajustes.
-- [x] Menu lateral expansível e recolhível no computador.
-- [x] Padrão híbrido de organização do conteúdo (listas por padrão, cartões quando justificados).
-- [x] Conteúdo essencial primeiro.
-- [x] Ações junto ao conteúdo.
-- [x] Rótulos permanentes acima dos campos.
-- [x] Campos em uma coluna como padrão, com exceções justificadas.
-- [x] Apple como referência principal; Google como referência complementar.
-- [x] Pesquisa e evidências como requisito para todas as decisões futuras.
+### Último commit confirmado
 
-### Etapa atual — ícones
-- Pesquisa iniciada com Apple Human Interface Guidelines, Google Material Design e Material Symbols, e Nielsen Norman Group.
-- **Recomendação pendente de aprovação (não aprovada):** opção B — ícones contornados quando inativos e preenchidos quando selecionados, sempre acompanhados de rótulos visíveis.
+- `d37307ec8197862870483221ae1e611df410c392`, na branch `main`.
+
+### Concluído — decisões aprovadas
+- [x] Identidade visual: paleta Petróleo, jade e gelo; modos claro e escuro.
+- [x] Tipografia: Inter, escala compacta e espaçamento adaptativo; ampliação de texto até 200%.
+- [x] Navegação mobile: barra inferior com Painel, Rotina, Desemp., Gestão e Ajustes, com ícones e nomes visíveis.
+- [x] Navegação no computador: menu lateral expansível (opção A).
+- [x] Organização híbrida entre listas e cartões.
+- [x] Essencial primeiro.
+- [x] Ações junto ao conteúdo.
+- [x] Rótulos permanentes nos formulários e uma coluna como padrão (opção C).
+- [x] Sistema de ícones: contornados quando inativos, preenchidos quando selecionados, com rótulos visíveis (opção B).
+- [x] Arquitetura Supabase compartilhada com tabelas separadas e RLS por usuário.
+
+### Etapa atual — família de ícones
+
+Pesquisar e definir a família definitiva de ícones, com fontes oficiais. Material Symbols é o candidato apresentado, mas ainda não aprovado. O usuário usa Android, o que torna relevante avaliar o Material Symbols como referência nativa; as diretrizes de SF Symbols são da Apple e precisam ser tratadas como referência de conceito, não como família a ser usada.
 
 ### Próximas decisões pendentes
-1. Ícones da navegação (etapa atual; opção B pendente de aprovação).
-2. Adaptação específica para tablets.
-3. Painéis inferiores, diálogos e outras formas de interação.
-4. Estados vazios, carregamento, erro e confirmação.
-5. Animações e feedback visual.
-6. Acessibilidade e validação final da experiência.
+1. Definir a família definitiva de ícones.
+2. Definir tamanho, espessura, tamanho óptico e espaçamento entre ícone e rótulo.
+3. Definir o comportamento dos ícones no celular e no computador, incluindo o menu lateral recolhido.
+4. Estudar a navegação e a adaptação para tablets.
+5. Definir painéis inferiores, diálogos e outras formas de interação.
+6. Definir estados vazios, carregamento, erro e confirmação.
+7. Definir animações e feedback visual.
+8. Acessibilidade e validação final da experiência.
 
 Ainda não há implementação de telas ou funcionalidades registrada neste documento.
 
 ### Instrução para continuidade
 
-Retomar exatamente da etapa atual: **ícones da navegação**.
+Retomar pela etapa atual: **família de ícones**.
 
-- Confirmar com o usuário se aprova a opção B; enquanto não houver aprovação, mantê-la apenas como recomendação.
-- Apresentar as alternativas fundamentadas nas diretrizes da Apple, no Material Design e em fontes independentes, explicando impactos em celular e computador.
+- Pesquisar primeiro as diretrizes da Apple, depois o Material Design 3 e fontes independentes.
+- Apresentar alternativas fundamentadas, explicar impactos em celular e computador e aguardar a aprovação do usuário.
 - Não avançar várias decisões de uma só vez.
 
 ### Checklist da etapa atual
-- [ ] Revisar diretrizes oficiais da Apple e do Material Symbols aplicáveis a ícones de navegação.
-- [ ] Comparar alternativas de ícones contornados, preenchidos e rótulos visíveis.
+- [ ] Revisar diretrizes oficiais do Material Design 3 para ícones e do Material Symbols.
+- [ ] Comparar com outras famílias usadas em apps Android e em web responsiva.
 - [ ] Apresentar opções com evidências, limitações e referências.
 - [ ] Aguardar aprovação do usuário antes de fechar a decisão.
