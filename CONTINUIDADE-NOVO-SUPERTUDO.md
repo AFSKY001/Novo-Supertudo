@@ -1961,3 +1961,7 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Limite:** o acesso ao domínio não foi possível pelo ambiente de execução, então a navegação em celular e computador ainda precisa ser testada pelo usuário.
 
 **Próximos passos:** o usuário testa a navegação em celular e computador, em tema claro e escuro. Depois, validar contraste e movimento reduzido, e preparar o plano de migrações do schema `novo_supertudo`, sem executar nada no Supabase até nova autorização.
+
+### 50.1 Confirmação em execução
+
+- Em 20/12/2026, o usuário informou que a publicação de teste funcionou. Essa confirmação registra que o link abre e que o build do Cloudflare passou. **Não registra** testes específicos de contraste, tema escuro, movimento reduzido nem navegação em celular e computador. Esses itens continuam pendentes.
