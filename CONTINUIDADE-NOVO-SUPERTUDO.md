@@ -1947,3 +1947,17 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 2. Validar navegação em celular e computador, em tema claro e escuro, com teste de contraste e de movimento reduzido.
 3. Apresentar o plano de migrações do schema `novo_supertudo` e o impacto no Gestor de Visitas, para nova autorização antes de qualquer alteração no Supabase.
 4. Iniciar a auditoria pendente (Lançamentos e permissões de Ajustes) em paralelo, sem bloquear a Fundação.
+
+## 50. Publicação de teste no Cloudflare Pages (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** criar o projeto para teste público da Fundação.
+
+- **Projeto:** `novo-supertudo` (Cloudflare Pages, plano gratuito), conectado ao GitHub em `AFSKY001/Novo-Supertudo`, branch `main`.
+- **Configuração de build:** comando `npm run build`, diretório de saída `dist`, variável `NODE_VERSION=22` nos ambientes de produção e de preview.
+- **Primeira tentativa:** a criação com configuração completa falhou com erro interno do Cloudflare (HTTP 500). A criação com configuração mínima funcionou. As demais configurações foram aplicadas depois.
+- **Deploy de produção:** `047ced06-21a3-4342-bd96-82f4eb9f915c`. As etapas de clonagem, instalação, build e publicação terminaram com sucesso no Cloudflare. **Isso confirma que as dependências instalam e que o TypeScript e o Vite compilam.**
+- **URL de teste:** https://novo-supertudo.pages.dev
+- **Projetos existentes não foram alterados:** `gestor-de-visitas` e `super-tudo-preview`.
+- **Limite:** o acesso ao domínio não foi possível pelo ambiente de execução, então a navegação em celular e computador ainda precisa ser testada pelo usuário.
+
+**Próximos passos:** o usuário testa a navegação em celular e computador, em tema claro e escuro. Depois, validar contraste e movimento reduzido, e preparar o plano de migrações do schema `novo_supertudo`, sem executar nada no Supabase até nova autorização.
