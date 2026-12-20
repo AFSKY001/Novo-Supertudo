@@ -1965,3 +1965,10 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 ### 50.1 Confirmação em execução
 
 - Em 20/12/2026, o usuário informou que a publicação de teste funcionou. Essa confirmação registra que o link abre e que o build do Cloudflare passou. **Não registra** testes específicos de contraste, tema escuro, movimento reduzido nem navegação em celular e computador. Esses itens continuam pendentes.
+
+## 51. Remoção do projeto Supabase do Super Tudo antigo (20/12/2026)
+
+- **Autorização do usuário em 20/12/2026:** exportar os dados do projeto Supabase do Super Tudo antigo e, depois de baixado, apagá-lo.
+- **Backup:** exportado em 20/12/2026 com 29.620 linhas em 31 tabelas, mais a estrutura (funções, políticas, triggers e índices). Foi entregue ao usuário fora do repositório, porque contém dados pessoais e segredos. Não foi versionado aqui.
+- **Exclusão:** o usuário confirmou ter baixado o backup e apagou o projeto. Verificado em 20/12/2026: o único projeto Supabase restante é `gestor-de-visitas`.
+- **Pendência:** o Novo-Supertudo ainda não tem projeto nem schema criados. Antes de qualquer alteração no Supabase, é preciso decidir entre (a) schema `novo_supertudo` no projeto `gestor-de-visitas` ou (b) projeto separado, o que exige alterar a seção 2.
