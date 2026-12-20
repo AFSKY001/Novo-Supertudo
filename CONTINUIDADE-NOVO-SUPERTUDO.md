@@ -2015,4 +2015,4 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Proteção:** o cargo Administrador não pode perder a permissão de Editar em Ajustes, para não trancar o sistema. O Master sempre tem acesso total no banco.
 - **Alcance:** a escolha é gravada, mas o alcance por setor e por responsável só passa a valer junto com cada módulo.
 - **Exceções individuais por usuário:** ainda não têm tela; a estrutura já existe no banco.
-- **Validação:** build concluído na Cloudflare Pages. Teste de uso real feito pelo usuário com o cargo Encarregado já criado.
+- **Validação:** build concluído na Cloudflare Pages. **Pendente:** teste de uso da tela pelo usuário; até lá, a tela não foi validada em uso real.
