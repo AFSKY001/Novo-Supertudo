@@ -2036,3 +2036,5 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Regra:** a exceção prevalece sobre a permissão do cargo. Um módulo sem exceção segue o cargo.
 - **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
 - **Teste de uso:** o usuário confirmou em 20/12/2026 que a função funcionou.
+
+**Nome da organização:** o usuário confirmou em 20/12/2026 que "Atacarejo Super Tudo" está correto. Nenhuma alteração no banco foi necessária.
