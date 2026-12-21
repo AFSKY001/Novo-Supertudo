@@ -2016,3 +2016,23 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Alcance:** a escolha é gravada, mas o alcance por setor e por responsável só passa a valer junto com cada módulo.
 - **Exceções individuais por usuário:** ainda não têm tela; a estrutura já existe no banco.
 - **Validação:** build concluído na Cloudflare Pages. **Teste de uso:** o usuário confirmou em 20/12/2026 que a tela funcionou.
+
+## 55. Redefinição de senha pelo administrador (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** construir e publicar a redefinição de senha pelo administrador, junto com as exceções por usuário.
+
+- **Banco:** migração `redefinicao_senha_pelo_administrador` aplicada. Inclui `pode_gerenciar_senhas` (Master ou permissão de editar Ajustes) e `marcar_troca_senha_pendente`, que grava a troca obrigatória no próximo acesso. Não permite que um não-Master altere o Master.
+- **Edge Function `redefinir-senha`:** publicada com verificação de login (JWT). Confere a permissão no banco e só então altera a senha. Se a senha não puder ser alterada depois de marcada a troca, a função informa a falha.
+- **Tela:** Ajustes > Usuários, botão **Redefinir senha** em cada usuário, exceto o Master. A senha temporária é digitada pelo administrador e entregue à pessoa por fora do sistema.
+- **Limite conhecido:** sessões já abertas não são encerradas quando a senha é redefinida.
+- **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
+
+## 56. Exceções de permissão por usuário (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** construir e publicar as exceções por usuário, junto com a redefinição de senha.
+
+- **Banco:** a tabela `excecoes_permissao_usuario` já existia. Não houve migração nova.
+- **Tela:** Ajustes > Usuários, botão **Exceções** em cada usuário, exceto o Master. Para cada módulo (Painel, Rotina, Conferência, Gestão, Ajustes) há três opções: **Seguir o cargo** (remove a exceção), **Permitir tudo** (criar, ler, editar e excluir) e **Bloquear tudo**.
+- **Regra:** a exceção prevalece sobre a permissão do cargo. Um módulo sem exceção segue o cargo.
+- **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
+- **Teste de uso:** pendente de confirmação do usuário.
