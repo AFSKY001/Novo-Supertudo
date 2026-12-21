@@ -211,7 +211,7 @@ function Temperaturas({ podeCriar, podeEditar }: { readonly podeCriar: boolean; 
   );
 }
 
-const PENDENTES = ['Vencidos com troca (aguardando campos do antigo)', 'Avariados com troca (aguardando campos do antigo)', 'Vencidos sem troca (aguardando campos do antigo)', 'Recebimento de frios', 'Pedidos para compras', 'Movimentação', 'Avaliações', 'Equipe'];
+const PENDENTES = ['Vencidos sem troca (perda): aguardando os campos do antigo', 'Avariados com troca: aguardando os campos do antigo', 'Recebimento de frios', 'Pedidos para compras', 'Movimentação', 'Avaliações', 'Equipe'];
 
 export function Gestao() {
   const [permissoes, setPermissoes] = useState({ ler: false, criar: false, editar: false });
