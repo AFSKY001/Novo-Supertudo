@@ -5,6 +5,7 @@ import { ModulePlaceholder } from './components/ModulePlaceholder';
 import { Entrar } from './pages/Entrar';
 import { TrocarSenha } from './pages/TrocarSenha';
 import { Ajustes } from './pages/Ajustes';
+import { Painel } from './pages/Painel';
 import { configuracaoAusente } from './lib/supabase';
 import './styles/auth.css';
 
@@ -56,7 +57,7 @@ function Aplicativo() {
       <main className="app-main" id="conteudo">
         <Routes>
           <Route path="/" element={<Navigate to="/painel" replace />} />
-          <Route path="/painel" element={<ModulePlaceholder title="Painel" />} />
+          <Route path="/painel" element={<Painel />} />
           <Route path="/rotina" element={<ModulePlaceholder title="Rotina" />} />
           <Route path="/conferencia" element={<ModulePlaceholder title="Conferência" />} />
           <Route path="/gestao" element={<ModulePlaceholder title="Gestão" />} />

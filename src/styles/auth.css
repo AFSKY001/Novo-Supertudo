@@ -209,3 +209,52 @@
   border: 1px solid var(--cor-fundo);
   border-radius: 8px;
 }
+
+/* Painel por cargo */
+.painel {
+  display: grid;
+  gap: var(--espaco-4);
+}
+
+.painel-grade {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--espaco-3);
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.painel-card {
+  display: grid;
+  gap: var(--espaco-2);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-fundo);
+  border-radius: 8px;
+}
+
+.painel-card-titulo {
+  margin: 0;
+  font-size: 1rem;
+}
+
+.painel-card-status {
+  margin: 0;
+  color: var(--cor-texto-suave, #5b6b6e);
+}
+
+.painel-card-detalhes {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: var(--espaco-1) var(--espaco-3);
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.painel-card-detalhes dt {
+  font-weight: 600;
+}
+
+.painel-card-detalhes dd {
+  margin: 0;
+}
