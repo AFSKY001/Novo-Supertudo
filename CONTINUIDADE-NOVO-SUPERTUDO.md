@@ -2049,3 +2049,15 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
 - **Teste de uso:** o usuário confirmou em 20/12/2026 que funcionou.
 - **Limite restante:** a sessão só é encerrada se a chamada funcionar. Se falhar, a pessoa perde o acesso aos dados de imediato, mas a tela pode continuar aberta até o token expirar.
+
+## 58. Painel: estrutura por cargo (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** aprovação de todos os pontos da auditoria do Painel (seção 27).
+
+- **Estrutura:** um painel por cargo. Funcionário vê execução e bloqueios; encarregado vê equipe e pendências; gerente vê situação dos setores e tendências; administrador vê controles e alertas. O Master usa a visão de administrador.
+- **Indicadores:** cada um mostra fonte, período, definição e o módulo de origem. A ordem dos blocos é fixa.
+- **Alertas aprovados:** temperatura em risco nos últimos 3 dias (medições classificadas como atenção ficam de fora); procedimentos de hoje não preenchidos; ordens de refrigeração em aberto; avaliações abaixo de 4 em 10.
+- **Estado atual:** a estrutura está publicada, mas todos os indicadores mostram "Aguardando o módulo". Nenhum dado real aparece antes da Rotina e da Gestão, porque esses módulos ainda não foram construídos. Não há dados fictícios.
+- **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
+- **Pendente:** a Rotina deve ser construída antes que os indicadores de execução tenham dados. A origem do checklist do dia deve ser trocada de `S.runs` para as ocorrências da Rotina, conforme a seção 27.1.
+- **Teste de uso:** pendente de confirmação do usuário.
