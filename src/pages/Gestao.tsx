@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { supabase } from '../lib/supabase';
+import { Lancamentos } from './Lancamentos';
 
 interface Equipamento {
   readonly id: string;
@@ -210,7 +211,7 @@ function Temperaturas({ podeCriar, podeEditar }: { readonly podeCriar: boolean; 
   );
 }
 
-const PENDENTES = ['Vencidos e avariados', 'Perdas', 'Recebimento de frios', 'Pedidos para compras', 'Movimentação', 'Avaliações', 'Equipe'];
+const PENDENTES = ['Vencidos com troca (aguardando campos do antigo)', 'Avariados com troca (aguardando campos do antigo)', 'Vencidos sem troca (aguardando campos do antigo)', 'Recebimento de frios', 'Pedidos para compras', 'Movimentação', 'Avaliações', 'Equipe'];
 
 export function Gestao() {
   const [permissoes, setPermissoes] = useState({ ler: false, criar: false, editar: false });
@@ -235,6 +236,8 @@ export function Gestao() {
         <>
           <h2 className="section-title">Temperaturas</h2>
           <Temperaturas podeCriar={permissoes.criar} podeEditar={permissoes.editar} />
+          <h2 className="section-title">Lançamentos</h2>
+          <Lancamentos podeCriar={permissoes.criar} />
           <h2 className="section-title">Em construção</h2>
           <ul className="painel-grade">
             {PENDENTES.map((p) => (
