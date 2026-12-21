@@ -2061,3 +2061,32 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
 - **Pendente:** a Rotina deve ser construída antes que os indicadores de execução tenham dados. A origem do checklist do dia deve ser trocada de `S.runs` para as ocorrências da Rotina, conforme a seção 27.1.
 - **Teste de uso:** pendente de confirmação do usuário.
+
+## 59. Rotina: banco e primeira tela (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** aprovação das cinco decisões da auditoria da Rotina (seção 25).
+
+**Banco (migração `rotina_modelos_atribuicoes_ocorrencias`, aplicada):**
+- Tabelas `rotina_modelos`, `rotina_atividades`, `rotina_atribuicoes` e `rotina_ocorrencias`, todas com RLS e auditoria.
+- Recorrências: todos os dias, dias da semana, dia do mês, data única e período. Testadas no banco.
+- `gerar_ocorrencias(data)`: cria as ocorrências do dia para as atribuições ativas. É idempotente.
+- `concluir_ocorrencia(id, foto)`: exige permissão de editar Rotina. Se a atividade pede foto, a conclusão só acontece com o caminho da foto.
+- `dispensar_ocorrencia(id, justificativa)`: exige permissão de editar Rotina, cargo de gerente ou administrador (ou Master) e justificativa preenchida.
+- Atribuições não são apagadas. Ao encerrar, a data de encerramento é gravada e o histórico permanece.
+- Fotos em bucket privado `rotina-fotos`, no caminho `<ocorrência>/<arquivo>`.
+
+**Tela (`/rotina`):**
+- **Hoje:** atividades do dia e pendências de dias anteriores. Concluir (com foto quando exigida) e dispensar (com justificativa).
+- **Modelos:** criar modelo com atividades e recorrências, e atribuir modelo a uma pessoa a partir de uma data. Só aparece para quem pode criar ou editar Rotina.
+
+**O que ainda não está pronto (pendências desta etapa):**
+- **Fila de envio offline:** a decisão 3 previu fila para quando a internet cair. Ainda não foi implementada. Hoje, sem internet, a conclusão falha e nada é gravado.
+- **Encerrar atribuição:** o banco permite, mas a tela ainda não tem o botão.
+- **Edição de modelos e atividades:** ainda só é possível criar.
+- **Calendário semanal e mensal, acompanhamento da equipe e indicadores:** não construídos.
+- **Alcance dos dados:** as regras usam só as permissões por cargo. O alcance por setor ou por responsável ainda não é aplicado, como já registrado na seção 53.
+- **Atribuição por encarregado:** hoje exige permissão de criar Rotina. A decisão 2 prevê encarregado com permissão de atribuir, o que ainda não está refletido no banco.
+- **Testes automáticos da Rotina do sistema antigo:** não executados aqui.
+
+**Deploy:** commit no `main` e build concluído na Cloudflare Pages.
+**Teste de uso:** pendente de confirmação do usuário.
