@@ -7,6 +7,7 @@ import { TrocarSenha } from './pages/TrocarSenha';
 import { Ajustes } from './pages/Ajustes';
 import { Painel } from './pages/Painel';
 import { Rotina } from './pages/Rotina';
+import { Gestao } from './pages/Gestao';
 import { configuracaoAusente } from './lib/supabase';
 import './styles/auth.css';
 
@@ -61,7 +62,7 @@ function Aplicativo() {
           <Route path="/painel" element={<Painel />} />
           <Route path="/rotina" element={<Rotina />} />
           <Route path="/conferencia" element={<ModulePlaceholder title="Conferência" />} />
-          <Route path="/gestao" element={<ModulePlaceholder title="Gestão" />} />
+          <Route path="/gestao" element={<Gestao />} />
           <Route path="/ajustes" element={<Ajustes />} />
           <Route path="*" element={<ModulePlaceholder title="Página não encontrada" />} />
         </Routes>
