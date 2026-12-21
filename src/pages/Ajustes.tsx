@@ -4,6 +4,7 @@ import { FunctionsHttpError } from '@supabase/supabase-js';
 import { useAuth } from '../auth/AuthContext';
 import { supabase } from '../lib/supabase';
 import { PermissoesCargos } from './PermissoesCargos';
+import { ExcecoesUsuario, RedefinirSenha } from './AcoesUsuario';
 
 interface UsuarioLista {
   readonly id: string;
@@ -65,6 +66,7 @@ function GerenciarUsuarios() {
   const [usuarios, setUsuarios] = useState<UsuarioLista[]>([]);
   const [cargos, setCargos] = useState<CargoOpcao[]>([]);
   const [mensagem, setMensagem] = useState<string | null>(null);
+  const [aberto, setAberto] = useState<{ readonly id: string; readonly tipo: 'senha' | 'excecoes' } | null>(null);
 
   const carregar = useCallback(async () => {
     const [{ data: lista }, { data: listaCargos }] = await Promise.all([
@@ -109,9 +111,29 @@ function GerenciarUsuarios() {
                 </div>
               </div>
               {!u.administrador_master && (
-                <Button className="botao-secundario" onPress={() => void alternarAtivo(u)}>
-                  {u.ativo ? 'Desativar' : 'Reativar'}
-                </Button>
+                <div className="acoes-usuario">
+                  <Button
+                    className="botao-secundario"
+                    onPress={() => setAberto(aberto?.id === u.id && aberto.tipo === 'senha' ? null : { id: u.id, tipo: 'senha' })}
+                  >
+                    Redefinir senha
+                  </Button>
+                  <Button
+                    className="botao-secundario"
+                    onPress={() => setAberto(aberto?.id === u.id && aberto.tipo === 'excecoes' ? null : { id: u.id, tipo: 'excecoes' })}
+                  >
+                    Exceções
+                  </Button>
+                  <Button className="botao-secundario" onPress={() => void alternarAtivo(u)}>
+                    {u.ativo ? 'Desativar' : 'Reativar'}
+                  </Button>
+                </div>
+              )}
+              {aberto?.id === u.id && aberto.tipo === 'senha' && (
+                <RedefinirSenha usuario={u} onFechar={() => setAberto(null)} />
+              )}
+              {aberto?.id === u.id && aberto.tipo === 'excecoes' && (
+                <ExcecoesUsuario usuario={u} onFechar={() => setAberto(null)} />
               )}
             </li>
           ))}

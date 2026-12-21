@@ -188,3 +188,24 @@
     transition: none;
   }
 }
+
+/* Ações por usuário */
+.linha-usuario {
+  flex-wrap: wrap;
+}
+
+.acoes-usuario,
+.acoes-painel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espaco-2);
+}
+
+.painel-usuario {
+  flex-basis: 100%;
+  display: grid;
+  gap: var(--espaco-3);
+  padding: var(--espaco-4);
+  border: 1px solid var(--cor-fundo);
+  border-radius: 8px;
+}
