@@ -63,6 +63,8 @@ export function RedefinirSenha({ usuario, onFechar }: { readonly usuario: Usuari
       setErro(await mensagemDeErro(error, 'Não foi possível redefinir a senha.'));
       return;
     }
+    // Encerra as sessões abertas da pessoa para que a nova senha valha de imediato.
+    await supabase.functions.invoke('encerrar-sessoes', { body: { usuario_id: usuario.id } });
     setSenha('');
     setSucesso(
       `Senha de ${usuario.usuario} redefinida. Entregue a senha temporária: a pessoa vai criar uma senha própria no próximo acesso.`,

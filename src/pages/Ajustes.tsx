@@ -92,6 +92,15 @@ function GerenciarUsuarios() {
       setMensagem('Não foi possível alterar a situação deste usuário.');
       return;
     }
+    if (usuario.ativo) {
+      // Ao desativar, encerra as sessões abertas da pessoa.
+      const { error: erroSessao } = await supabase.functions.invoke('encerrar-sessoes', {
+        body: { usuario_id: usuario.id },
+      });
+      if (erroSessao) {
+        setMensagem('Usuário desativado, mas não foi possível encerrar a sessão aberta. Ela expira em instantes.');
+      }
+    }
     await carregar();
   }
 
