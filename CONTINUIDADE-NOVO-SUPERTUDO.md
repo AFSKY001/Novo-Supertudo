@@ -2103,3 +2103,12 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Pendente:** edição e inativação de equipamentos na tela; edição de medições; ligar o card de temperaturas do Painel às medições reais; os demais lançamentos (vencidos e avariados, perdas, recebimento de frios, pedidos, movimentação), que aguardam a aprovação da auditoria de cada um, além de avaliações e equipe.
 - **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
 - **Teste de uso:** pendente de confirmação do usuário.
+
+## 61. Etiquetas dentro de Lançamentos (20/12/2026)
+
+**Decisão do usuário em 20/12/2026:** incluir **Etiquetas** como item dentro de Lançamentos, além dos itens da seção 28.
+
+- Esta decisão altera a lista fechada da seção 28, que passa a ter oito itens em Lançamentos: Temperaturas, Perdas, Vencidos, Avariados, Recebimento de frios, Pedidos para compras, Movimentação e Etiquetas.
+- Não altera os demais itens do menu Gestão (Rotina, Avaliações e Equipe).
+- Campos de referência do sistema antigo: data, repositor, assinatura, motivo e quantidade de etiquetas; e registro de etiquetas não colocadas, com data, produto, código, funcionário e observação. A auditoria completa de Etiquetas ainda não foi feita.
+- **Status:** aprovada como item. Nenhum código foi escrito para Etiquetas.
