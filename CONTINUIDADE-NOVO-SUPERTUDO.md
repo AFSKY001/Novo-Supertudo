@@ -2038,3 +2038,14 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Teste de uso:** o usuário confirmou em 20/12/2026 que a função funcionou.
 
 **Nome da organização:** o usuário confirmou em 20/12/2026 que "Atacarejo Super Tudo" está correto. Nenhuma alteração no banco foi necessária.
+
+## 57. Encerramento de sessões ao desativar ou redefinir senha (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** seguir com o encerramento de sessões abertas.
+
+- **Verificação no banco:** todas as políticas de RLS passam por `eh_administrador()` ou `tem_permissao()`, e as duas checam se o usuário está ativo. Quem foi desativado já perde o acesso aos dados. Nenhuma migração foi necessária.
+- **Edge Function `encerrar-sessoes`:** publicada com verificação de login (JWT). Confere a permissão de gerenciar senhas com a sessão de quem chama, recusa como alvo o Master e encerra todas as sessões da pessoa no Supabase Auth. A chave de serviço fica somente no servidor.
+- **Tela:** Ajustes > Usuários chama a função ao desativar um usuário e também depois de redefinir a senha. Se a chamada falhar ao desativar, a tela informa que a sessão expira em instantes.
+- **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
+- **Teste de uso:** pendente de confirmação do usuário.
+- **Limite restante:** a sessão só é encerrada se a chamada funcionar. Se falhar, a pessoa perde o acesso aos dados de imediato, mas a tela pode continuar aberta até o token expirar.
