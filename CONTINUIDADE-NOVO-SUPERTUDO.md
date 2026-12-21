@@ -2090,3 +2090,16 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 
 **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
 **Teste de uso:** pendente de confirmação do usuário.
+
+## 60. Gestão: Temperaturas e equipamentos (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** aprovação das cinco decisões da Gestão (seções 29 e 30), incluindo a ordem de construção começando por Temperaturas.
+
+- **Banco:** tabelas `gestao_equipamentos` e `gestao_temperaturas`, com RLS, auditoria e migração salva em `supabase/migrations`.
+- **Limites:** o tolerável precisa ser maior que o ideal, no banco e na tela.
+- **Classificação no servidor:** até o ideal = ok; acima do ideal e até o tolerável = atenção; acima do tolerável = risco. Testada no banco com valores de um freezer (limites −18 °C e −12 °C): −20 e −18 são ok; −15 e −12 são atenção; −10 é risco.
+- **Alerta do Painel:** só o status risco entra no alerta de temperaturas (decisão da seção 58).
+- **Tela (`/gestao`):** medições de hoje, registro de temperatura e cadastro de equipamento. Só aparece para quem tem a permissão correspondente.
+- **Pendente:** edição e inativação de equipamentos na tela; edição de medições; ligar o card de temperaturas do Painel às medições reais; os demais lançamentos (vencidos e avariados, perdas, recebimento de frios, pedidos, movimentação), que aguardam a aprovação da auditoria de cada um, além de avaliações e equipe.
+- **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
+- **Teste de uso:** pendente de confirmação do usuário.
