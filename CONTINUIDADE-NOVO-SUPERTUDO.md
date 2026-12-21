@@ -2035,4 +2035,4 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - **Tela:** Ajustes > Usuários, botão **Exceções** em cada usuário, exceto o Master. Para cada módulo (Painel, Rotina, Conferência, Gestão, Ajustes) há três opções: **Seguir o cargo** (remove a exceção), **Permitir tudo** (criar, ler, editar e excluir) e **Bloquear tudo**.
 - **Regra:** a exceção prevalece sobre a permissão do cargo. Um módulo sem exceção segue o cargo.
 - **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
-- **Teste de uso:** pendente de confirmação do usuário.
+- **Teste de uso:** o usuário confirmou em 20/12/2026 que a função funcionou.
