@@ -2112,3 +2112,16 @@ Inventário de permissões por cartão de Ajustes e auditoria de Gestão > Lanç
 - Não altera os demais itens do menu Gestão (Rotina, Avaliações e Equipe).
 - Campos de referência do sistema antigo: data, repositor, assinatura, motivo e quantidade de etiquetas; e registro de etiquetas não colocadas, com data, produto, código, funcionário e observação. A auditoria completa de Etiquetas ainda não foi feita.
 - **Status:** aprovada como item. Nenhum código foi escrito para Etiquetas.
+
+## 62. Gestão: lançamentos copiados do Super Tudo antigo (20/12/2026)
+
+**Autorização do usuário em 20/12/2026:** copiar o funcionamento dos lançamentos do Super Tudo antigo, sem as melhorias propostas.
+
+- **Banco:** tabelas `gestao_perdas`, `gestao_vencidos` (com opção Com troca ou Sem troca), `gestao_avariados_sem_troca`, `gestao_etiquetas` e `gestao_etiquetas_nao_colocadas`. Todas com RLS, auditoria e as permissões do módulo Gestão.
+- **Campos comuns (como no antigo):** data, setor, produto, código, quantidade, valor unitário, valor total e responsável. O valor total é digitado, como no antigo. A tela avisa quando o total não bate com quantidade × valor unitário, mas não bloqueia o salvamento.
+- **Campos próprios:** motivo (perdas); tipo de troca, lote e validade (vencidos); destino (avariados sem troca); repositor, motivo e quantidade (etiquetas); produto, código, funcionário e observação (etiquetas não colocadas).
+- **Tela:** cinco abas em Lançamentos, cada uma com formulário e lista dos últimos 30 dias.
+- **Pendente:** o antigo tem "Vencidos sem troca (perda)" e "Avariados com troca", mas os campos completos não foram extraídos do código. Aguardam print dos formulários do antigo.
+- **Etiquetas:** o campo de assinatura do antigo não foi copiado nesta versão.
+- **Deploy:** commit no `main` e build concluído na Cloudflare Pages.
+- **Teste de uso:** pendente de confirmação do usuário.
